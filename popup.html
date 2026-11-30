@@ -7,15 +7,19 @@
 </head>
 <body>
   <header class="header">
-    <!-- A palm tree shape we drew ourselves -->
-    <svg class="palm" viewBox="0 0 40 50" aria-hidden="true">
-      <path d="M20 50 C21 38 22 28 20 18" stroke="#9B5CFF" stroke-width="3" fill="none"/>
-      <path d="M20 18 C12 10 4 12 1 18 C8 14 14 15 20 18 Z" fill="#FF2E88"/>
-      <path d="M20 18 C28 10 36 12 39 18 C32 14 26 15 20 18 Z" fill="#FF2E88"/>
-      <path d="M20 18 C16 8 10 4 4 5 C11 8 15 12 20 18 Z" fill="#9B5CFF"/>
-      <path d="M20 18 C24 8 30 4 36 5 C29 8 25 12 20 18 Z" fill="#9B5CFF"/>
+    <!-- Our own top-down race car, the same drawing that drives across the page -->
+    <svg class="logo-car" viewBox="0 0 160 72" aria-hidden="true">
+      <rect x="22" y="4" width="26" height="10" rx="3" fill="#0D0A1F" stroke="#FFFFFF" stroke-width="3"/>
+      <rect x="22" y="58" width="26" height="10" rx="3" fill="#0D0A1F" stroke="#FFFFFF" stroke-width="3"/>
+      <rect x="104" y="4" width="22" height="10" rx="3" fill="#0D0A1F" stroke="#FFFFFF" stroke-width="3"/>
+      <rect x="104" y="58" width="22" height="10" rx="3" fill="#0D0A1F" stroke="#FFFFFF" stroke-width="3"/>
+      <path d="M14 12 H100 C120 12 136 18 150 26 Q158 30 158 36 Q158 42 150 46 C136 54 120 60 100 60 H14 Q8 60 8 54 V18 Q8 12 14 12 Z" fill="#FF2E88"/>
+      <rect x="12" y="32" width="136" height="8" fill="#FFFFFF"/>
+      <path d="M74 21 H94 Q110 23 112 36 Q110 49 94 51 H74 Q68 36 74 21 Z" fill="#0D0A1F"/>
+      <rect x="146" y="27" width="7" height="4" fill="#00E5D4"/>
+      <rect x="146" y="41" width="7" height="4" fill="#00E5D4"/>
     </svg>
-    <h1>RESEARCH RACE</h1>
+    <h1>RESEARCH <span class="pink">RACE</span></h1>
   </header>
 
   <nav class="tabs">
@@ -30,20 +34,28 @@
 
     <div id="setup">
       <p id="first-carpark" class="label">Make your first car park</p>
-      <label id="carpark-label" class="label" for="carpark-select">Car park</label>
-      <select id="carpark-select"></select>
+      <div id="carpark-row" class="setting">
+        <span class="setting-label">Racing for</span>
+        <div class="picker">
+          <button id="park-prev" class="arrow" aria-label="Previous car park">&lsaquo;</button>
+          <span id="carpark-name" class="picker-value"></span>
+          <button id="park-next" class="arrow" aria-label="Next car park">&rsaquo;</button>
+        </div>
+      </div>
       <div class="row">
         <input id="new-carpark" type="text" placeholder="New car park, e.g. STR" maxlength="20">
         <button id="add-carpark" class="small-btn">Add</button>
       </div>
       <p id="carpark-error" class="error"></p>
 
-      <label class="label" for="minutes">Minutes</label>
-      <div class="row">
-        <button class="time-btn" data-min="20">20</button>
-        <button class="time-btn" data-min="30">30</button>
-        <button class="time-btn" data-min="45">45</button>
-        <input id="minutes" type="number" min="1" max="120">
+      <div class="setting">
+        <label class="setting-label" for="minutes">Lap length</label>
+        <div class="picker">
+          <button id="min-down" class="arrow" aria-label="5 minutes less">&lsaquo;</button>
+          <input id="minutes" type="number" min="1" max="120">
+          <span class="unit">MIN</span>
+          <button id="min-up" class="arrow" aria-label="5 minutes more">&rsaquo;</button>
+        </div>
       </div>
       <p id="minutes-error" class="error"></p>
 
@@ -54,10 +66,11 @@
     <div id="running" hidden>
       <p id="lap-label" class="lap-label"></p>
       <p id="countdown" class="countdown">0:00</p>
+      <!-- Progress bar drawn as two tire tracks that fill in pink as the lap goes on -->
       <div class="road"><div id="road-fill" class="road-fill"></div></div>
       <div class="row">
         <button id="pause" class="small-btn">Pause</button>
-        <button id="stop" class="small-btn">Stop lap</button>
+        <button id="stop" class="small-btn stop-btn">Stop lap</button>
       </div>
     </div>
 

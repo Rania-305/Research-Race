@@ -1,97 +1,105 @@
-/* popup.css: Miami-at-night look for the popup. */
+/* popup.css: the popup's look. Flat colors and hard shadows (no glow),
+   Saira Condensed for headings, Inter for everything else. Both fonts live in fonts/. */
+
+@font-face {
+  font-family: "Saira Condensed";
+  src: url("fonts/SairaCondensed-SemiBold.ttf") format("truetype");
+  font-weight: 600;
+}
+@font-face {
+  font-family: "Saira Condensed";
+  src: url("fonts/SairaCondensed-ExtraBold.ttf") format("truetype");
+  font-weight: 800;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("fonts/Inter.ttf") format("truetype");
+  font-weight: 100 900;
+}
 
 body {
-  width: 340px;
-  min-height: 420px;
+  width: 360px;
+  min-height: 440px;
   margin: 0;
-  padding: 0 14px 14px;
-  background: #0D0A1F;
+  padding: 0 16px 16px;
+  /* faint pink dot texture on Midnight */
+  background:
+    radial-gradient(rgba(255, 46, 136, 0.16) 1px, transparent 1.5px) 0 0 / 12px 12px,
+    #0D0A1F;
   color: #FFFFFF;
-  font: 13px "Segoe UI", system-ui, Arial, sans-serif;
-  position: relative;
-}
-
-/* 80s grid fading into the horizon at the bottom */
-body::before {
-  content: "";
-  position: fixed;
-  left: -50%;
-  right: -50%;
-  bottom: 0;
-  height: 160px;
-  background-image:
-    linear-gradient(rgba(155, 92, 255, 0.4) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(155, 92, 255, 0.4) 1px, transparent 1px);
-  background-size: 26px 26px;
-  transform: perspective(200px) rotateX(60deg);
-  transform-origin: bottom;
-  -webkit-mask-image: linear-gradient(to top, black, transparent);
-  pointer-events: none;
-  z-index: 0;
-}
-
-header, nav, section {
-  position: relative;
-  z-index: 1;
+  font: 13px "Inter", system-ui, sans-serif;
 }
 
 [hidden] {
   display: none !important;
 }
 
+button {
+  cursor: pointer;
+}
+
+/* ---------- Header ---------- */
 .header {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding-top: 10px;
+  gap: 10px;
+  padding: 14px 0 12px;
+  /* a tire track under the title */
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.14) 0 6px, transparent 6px 10px) bottom / 100% 4px no-repeat;
 }
-.palm {
-  width: 28px;
-  height: 35px;
+.logo-car {
+  width: 44px;
+  height: 20px;
+  flex: none;
 }
 h1 {
   margin: 0;
+  color: #FFFFFF;
+  font: 800 32px/1 "Saira Condensed", sans-serif;
+  letter-spacing: 1px;
+  text-shadow: 3px 3px 0 #000000;
+}
+.pink {
   color: #FF2E88;
-  font: bold 26px Impact, "Arial Narrow", sans-serif;
-  letter-spacing: 2px;
-  text-shadow: 0 0 10px #FF2E88;
 }
 
-/* Tabs */
+/* ---------- Tabs ---------- */
 .tabs {
   display: flex;
-  gap: 6px;
-  margin: 10px 0;
+  gap: 4px;
+  margin: 14px 0 12px;
 }
 .tab {
   flex: 1;
-  padding: 6px;
-  border: 1px solid #9B5CFF;
-  border-radius: 6px;
-  background: transparent;
+  padding: 9px 4px 7px;
+  border: none;
+  border-top: 4px solid transparent;
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.55);
+  font: 600 16px "Saira Condensed", sans-serif;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+.tab:hover {
   color: #FFFFFF;
-  font: bold 13px "Segoe UI", system-ui, Arial, sans-serif;
-  cursor: pointer;
 }
 .tab.active {
-  background: #9B5CFF;
-  box-shadow: 0 0 10px #9B5CFF;
+  border-top-color: #FF2E88;
+  background: #FFFFFF;
+  color: #0D0A1F;
 }
 
-/* Glowing see-through panels */
+/* ---------- Panels ---------- */
 .panel {
-  padding: 12px;
-  border: 1px solid #9B5CFF;
-  border-radius: 10px;
-  background: rgba(13, 10, 31, 0.75);
-  box-shadow: 0 0 10px rgba(155, 92, 255, 0.5);
+  padding: 0;
 }
 
 .label {
-  display: block;
-  margin: 8px 0 4px;
+  margin: 4px 0 8px;
   color: #00E5D4;
-  font-weight: bold;
+  font: 600 15px "Saira Condensed", sans-serif;
+  letter-spacing: 1px;
+  text-transform: uppercase;
 }
 .row {
   display: flex;
@@ -99,202 +107,303 @@ h1 {
   margin-top: 6px;
 }
 
-input, select {
-  box-sizing: border-box;
-  padding: 6px 8px;
-  border: 1px solid #9B5CFF;
-  border-radius: 6px;
-  background: #0D0A1F;
-  color: #FFFFFF;
-  font: 13px "Segoe UI", system-ui, Arial, sans-serif;
+/* A settings row: label on the left, ‹ value › picker on the right */
+.setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+  padding: 10px 12px;
+  border-left: 3px solid transparent;
+  background: rgba(255, 255, 255, 0.05);
 }
-select {
-  width: 100%;
+.setting-label {
+  color: rgba(255, 255, 255, 0.7);
+  font: 600 16px "Saira Condensed", sans-serif;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+.picker {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.picker-value, .unit, #minutes {
+  color: #FFFFFF;
+  font: 800 18px "Saira Condensed", sans-serif;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.picker-value {
+  min-width: 60px;
+  text-align: center;
+}
+.arrow {
+  width: 26px;
+  height: 26px;
+  padding: 0 0 4px;
+  border: none;
+  background: transparent;
+  color: #FF2E88;
+  font: 700 26px/1 "Inter", system-ui, sans-serif;
+}
+.arrow:hover {
+  background: rgba(255, 46, 136, 0.15);
+}
+/* The minutes number sits inside the picker and can still be typed in */
+#minutes {
+  width: 38px;
+  padding: 0;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  text-align: right;
+  -moz-appearance: textfield;
+}
+#minutes::-webkit-inner-spin-button,
+#minutes::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+#minutes:focus {
+  outline: none;
+  border-bottom-color: #00E5D4;
+}
+
+input[type="text"] {
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 0;
+  background: rgba(255, 255, 255, 0.03);
+  color: #FFFFFF;
+  font: 13px "Inter", system-ui, sans-serif;
+}
+input[type="text"]:focus {
+  outline: none;
+  border-color: #00E5D4;
 }
 #new-carpark {
   flex: 1;
 }
-#minutes {
-  width: 70px;
-}
+
+/* Red edge and hint for bad input */
 .invalid {
-  border-color: #FF2E88;
-  box-shadow: 0 0 8px #FF2E88;
+  border-color: #FF2E88 !important;
+  border-left-color: #FF2E88 !important;
+}
+#minutes.invalid {
+  border-bottom-color: #FF2E88;
 }
 .error {
-  min-height: 0;
   margin: 4px 0 0;
   color: #FF2E88;
+  font-size: 12px;
+}
+.error:empty {
+  display: none;
 }
 
-.small-btn, .time-btn {
-  padding: 6px 12px;
-  border: 1px solid #00E5D4;
-  border-radius: 6px;
+.small-btn {
+  padding: 8px 14px;
+  border: 1px solid #FFFFFF;
   background: transparent;
-  color: #00E5D4;
-  font: bold 13px "Segoe UI", system-ui, Arial, sans-serif;
-  cursor: pointer;
+  color: #FFFFFF;
+  font: 600 15px "Saira Condensed", sans-serif;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
 }
-.small-btn:hover, .time-btn:hover {
-  background: #00E5D4;
+.small-btn:hover {
+  background: #FFFFFF;
   color: #0D0A1F;
 }
 
+/* Big pink button with a hard black shadow that "presses" when clicked */
 .start-btn {
-  width: 100%;
-  margin-top: 14px;
-  padding: 10px;
+  width: calc(100% - 6px);
+  margin-top: 18px;
+  padding: 12px;
   border: none;
-  border-radius: 8px;
   background: #FF2E88;
   color: #FFFFFF;
-  font: bold 20px Impact, "Arial Narrow", sans-serif;
+  font: 800 26px "Saira Condensed", sans-serif;
   letter-spacing: 2px;
-  box-shadow: 0 0 14px #FF2E88;
-  cursor: pointer;
+  text-shadow: 2px 2px 0 #000000;
+  box-shadow: 6px 6px 0 #000000;
+}
+.start-btn:active {
+  transform: translate(3px, 3px);
+  box-shadow: 3px 3px 0 #000000;
 }
 .start-btn:disabled {
-  background: #4a4560;
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.4);
+  text-shadow: none;
   box-shadow: none;
   cursor: not-allowed;
 }
 
-/* Lap running */
+/* ---------- Lap running ---------- */
 .lap-label {
-  margin: 4px 0;
-  color: #00E5D4;
-  font-weight: bold;
+  margin: 10px 0 0;
+  color: #FFFFFF;
+  font: 600 16px "Saira Condensed", sans-serif;
+  letter-spacing: 2px;
   text-align: center;
+  text-transform: uppercase;
 }
 .countdown {
   margin: 0;
   color: #FFFFFF;
-  font: bold 64px Impact, "Arial Narrow", sans-serif;
+  font: 800 96px/1.05 "Saira Condensed", sans-serif;
   text-align: center;
-  text-shadow: 0 0 14px #9B5CFF;
+  text-shadow: 5px 5px 0 #000000;
+  font-variant-numeric: tabular-nums;
 }
-/* Road-shaped progress bar with a dashed center line */
+/* Progress bar: two rows of grey tread marks, with pink treads laid over them as the lap goes on */
 .road {
-  position: relative;
-  height: 22px;
-  margin-top: 10px;
-  border-top: 2px solid #FFFFFF;
-  border-bottom: 2px solid #FFFFFF;
+  height: 26px;
+  margin: 10px 0 16px;
   background:
-    repeating-linear-gradient(90deg, #FFFFFF 0 12px, transparent 12px 24px) center / 100% 2px no-repeat,
-    #2a2540;
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.14) 0 7px, transparent 7px 11px) top / 100% 9px no-repeat,
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.14) 0 7px, transparent 7px 11px) bottom / 100% 9px no-repeat;
 }
 .road-fill {
-  height: 100%;
   width: 0;
-  background: linear-gradient(90deg, rgba(255, 46, 136, 0.2), #FF2E88);
-  box-shadow: 0 0 10px #FF2E88;
+  height: 100%;
+  background:
+    repeating-linear-gradient(90deg, #FF2E88 0 7px, transparent 7px 11px) top / 100% 9px no-repeat,
+    repeating-linear-gradient(90deg, #FF2E88 0 7px, transparent 7px 11px) bottom / 100% 9px no-repeat;
+}
+#running .row .small-btn {
+  flex: 1;
+}
+.stop-btn {
+  border-color: #FF2E88;
+  background: #FF2E88;
+}
+.stop-btn:hover {
+  border-color: #FFFFFF;
 }
 
 .pit-banner {
-  margin-bottom: 8px;
-  padding: 8px;
-  border: 1px solid #FF2E88;
-  border-radius: 6px;
-  color: #FF2E88;
-  font: bold 16px Impact, "Arial Narrow", sans-serif;
-  letter-spacing: 1px;
+  margin-bottom: 10px;
+  padding: 10px;
+  background: #FF2E88;
+  color: #FFFFFF;
+  font: 800 18px "Saira Condensed", sans-serif;
+  letter-spacing: 1.5px;
   text-align: center;
+  text-shadow: 2px 2px 0 #000000;
 }
 .page-status {
-  margin: 10px 0 0;
-  color: #b9b2d6;
+  margin: 14px 0 0;
+  color: rgba(255, 255, 255, 0.5);
+  font: 600 13px "Saira Condensed", sans-serif;
+  letter-spacing: 1.5px;
   text-align: center;
+  text-transform: uppercase;
+}
+.page-status:empty {
+  display: none;
 }
 
-/* Car Parks: neon signs and parking tickets */
+/* ---------- Car Parks: signs and parking tickets ---------- */
 .signs {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 .sign {
-  padding: 4px 12px;
-  border: 2px solid #00E5D4;
-  border-radius: 6px;
+  padding: 5px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
   background: transparent;
-  color: #00E5D4;
-  font: bold 16px Impact, "Arial Narrow", sans-serif;
-  letter-spacing: 1px;
-  cursor: pointer;
+  color: #FFFFFF;
+  font: 800 16px "Saira Condensed", sans-serif;
+  letter-spacing: 1.5px;
+}
+.sign:hover {
+  border-color: #FFFFFF;
 }
 .sign.active {
-  color: #0D0A1F;
+  border-color: #00E5D4;
   background: #00E5D4;
-  box-shadow: 0 0 10px #00E5D4;
+  color: #0D0A1F;
 }
 .ticket {
   display: block;
   width: 100%;
-  margin-bottom: 8px;
-  padding: 8px 10px;
-  border: 1px dashed #FFFFFF;
-  border-left: 4px solid #FF2E88;
-  border-radius: 4px;
-  background: rgba(155, 92, 255, 0.12);
+  margin-bottom: 6px;
+  padding: 10px 12px;
+  border: none;
+  border-left: 3px solid #FF2E88;
+  background: rgba(255, 255, 255, 0.05);
   color: #FFFFFF;
   text-align: left;
-  font: 13px "Segoe UI", system-ui, Arial, sans-serif;
-  cursor: pointer;
+  font: 13px "Inter", system-ui, sans-serif;
 }
 .ticket:hover {
-  background: rgba(155, 92, 255, 0.3);
+  background: rgba(255, 255, 255, 0.1);
 }
 .spot {
   display: block;
   color: #FF2E88;
-  font: bold 12px Impact, "Arial Narrow", sans-serif;
-  letter-spacing: 1px;
+  font: 800 13px "Saira Condensed", sans-serif;
+  letter-spacing: 1.5px;
 }
 .ticket-title {
   display: block;
-  font-weight: bold;
+  margin-top: 2px;
+  font-weight: 600;
+  line-height: 1.35;
 }
 .ticket-meta, .ticket-note {
   display: block;
-  margin-top: 2px;
-  color: #b9b2d6;
+  margin-top: 3px;
+  color: rgba(255, 255, 255, 0.55);
   font-size: 12px;
 }
 .ticket-note {
   color: #00E5D4;
 }
 .empty {
-  margin: 20px 0;
-  color: #b9b2d6;
+  margin: 28px 0;
+  color: rgba(255, 255, 255, 0.5);
+  font: 600 15px "Saira Condensed", sans-serif;
+  letter-spacing: 1.5px;
   text-align: center;
+  text-transform: uppercase;
 }
 
-/* Stats: neon bars like a leaderboard */
+/* ---------- Stats ---------- */
 .totals {
   margin: 0 0 12px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.05);
   color: #FFFFFF;
-  font: bold 18px Impact, "Arial Narrow", sans-serif;
-  letter-spacing: 1px;
+  font: 800 20px "Saira Condensed", sans-serif;
+  letter-spacing: 1.5px;
   text-align: center;
+  text-transform: uppercase;
 }
 .stat-row {
-  margin-bottom: 10px;
+  margin-bottom: 6px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.05);
 }
 .stat-name {
-  color: #00E5D4;
-  font-weight: bold;
+  font: 600 16px "Saira Condensed", sans-serif;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
 }
 .stat-bar {
-  height: 8px;
-  margin: 4px 0;
-  border-radius: 4px;
-  background: linear-gradient(90deg, #9B5CFF, #FF2E88);
-  box-shadow: 0 0 8px #FF2E88;
+  height: 9px;
+  margin: 6px 0;
+  /* one row of pink tread marks */
+  background: repeating-linear-gradient(90deg, #FF2E88 0 7px, transparent 7px 11px);
 }
 .stat-detail {
-  color: #b9b2d6;
+  color: rgba(255, 255, 255, 0.55);
   font-size: 12px;
 }

@@ -6,71 +6,170 @@
   <title>Research Race</title>
   <link rel="icon" href="icons/icon48.png">
   <style>
-    /* Same Miami-at-night colors as the extension, system fonts only (nothing from a CDN). */
+    /* Same look as the popup: flat colors, hard black shadows, fonts from fonts/ (nothing from a CDN). */
+    @font-face {
+      font-family: "Saira Condensed";
+      src: url("fonts/SairaCondensed-SemiBold.ttf") format("truetype");
+      font-weight: 600;
+    }
+    @font-face {
+      font-family: "Saira Condensed";
+      src: url("fonts/SairaCondensed-ExtraBold.ttf") format("truetype");
+      font-weight: 800;
+    }
+    @font-face {
+      font-family: "Inter";
+      src: url("fonts/Inter.ttf") format("truetype");
+      font-weight: 100 900;
+    }
+
     body {
       margin: 0;
       padding: 40px 16px;
-      background: #0D0A1F;
+      /* faint pink dot texture on Midnight */
+      background:
+        radial-gradient(rgba(255, 46, 136, 0.16) 1px, transparent 1.5px) 0 0 / 12px 12px,
+        #0D0A1F;
       color: #FFFFFF;
-      font: 16px/1.6 "Segoe UI", system-ui, Arial, sans-serif;
+      font: 16px/1.6 "Inter", system-ui, sans-serif;
     }
     main {
       max-width: 680px;
       margin: 0 auto;
     }
+
+    /* Header: car + title, with a tire track underneath */
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 18px;
+      background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.14) 0 8px, transparent 8px 13px) bottom / 100% 5px no-repeat;
+    }
+    .logo-car {
+      width: 88px;
+      height: 40px;
+      flex: none;
+    }
     h1 {
       margin: 0;
-      font-size: 40px;
+      font: 800 56px/1 "Saira Condensed", sans-serif;
+      letter-spacing: 1px;
+      text-shadow: 4px 4px 0 #000000;
+    }
+    .pink {
       color: #FF2E88;
-      text-shadow: 0 0 12px #FF2E88;
     }
+
     h2 {
-      margin-top: 36px;
+      margin: 40px 0 12px;
       color: #00E5D4;
+      font: 600 24px "Saira Condensed", sans-serif;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
     }
-    .logo {
-      width: 64px;
-      height: 64px;
-    }
+
+    /* The wish: pink block with a hard shadow, like the START button */
     .wish {
-      font-size: 19px;
-      border-left: 3px solid #9B5CFF;
-      padding-left: 14px;
+      margin: 28px 6px 20px 0;
+      padding: 16px 18px;
+      background: #FF2E88;
+      font: 800 24px/1.25 "Saira Condensed", sans-serif;
+      letter-spacing: 0.5px;
+      text-shadow: 2px 2px 0 #000000;
+      box-shadow: 6px 6px 0 #000000;
     }
+
+    /* Feature list: rows like the popup's parking tickets */
+    .features {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .features li {
+      margin-bottom: 6px;
+      padding: 12px 14px;
+      border-left: 3px solid #FF2E88;
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .features strong {
+      display: block;
+      color: #FF2E88;
+      font: 800 17px "Saira Condensed", sans-serif;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    /* Install steps: big condensed numbers */
+    .steps {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      counter-reset: step;
+    }
+    .steps li {
+      counter-increment: step;
+      display: flex;
+      gap: 14px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .steps li::before {
+      content: counter(step);
+      min-width: 24px;
+      color: #00E5D4;
+      font: 800 22px/1.2 "Saira Condensed", sans-serif;
+    }
+
     a {
       color: #00E5D4;
     }
     code {
       color: #FF2E88;
+      font-weight: 600;
     }
   </style>
 </head>
 <body>
   <main>
-    <img class="logo" src="icons/icon128.png" alt="">
-    <h1>Research Race</h1>
+    <header class="header">
+      <!-- The same top-down race car as the popup -->
+      <svg class="logo-car" viewBox="0 0 160 72" aria-hidden="true">
+        <rect x="22" y="4" width="26" height="10" rx="3" fill="#0D0A1F" stroke="#FFFFFF" stroke-width="3"/>
+        <rect x="22" y="58" width="26" height="10" rx="3" fill="#0D0A1F" stroke="#FFFFFF" stroke-width="3"/>
+        <rect x="104" y="4" width="22" height="10" rx="3" fill="#0D0A1F" stroke="#FFFFFF" stroke-width="3"/>
+        <rect x="104" y="58" width="22" height="10" rx="3" fill="#0D0A1F" stroke="#FFFFFF" stroke-width="3"/>
+        <path d="M14 12 H100 C120 12 136 18 150 26 Q158 30 158 36 Q158 42 150 46 C136 54 120 60 100 60 H14 Q8 60 8 54 V18 Q8 12 14 12 Z" fill="#FF2E88"/>
+        <rect x="12" y="32" width="136" height="8" fill="#FFFFFF"/>
+        <path d="M74 21 H94 Q110 23 112 36 Q110 49 94 51 H74 Q68 36 74 21 Z" fill="#0D0A1F"/>
+        <rect x="146" y="27" width="7" height="4" fill="#00E5D4"/>
+        <rect x="146" y="41" width="7" height="4" fill="#00E5D4"/>
+      </svg>
+      <h1>RESEARCH <span class="pink">RACE</span></h1>
+    </header>
+
     <p class="wish">I wish my browser would make me take a real break, and save the good articles I find, when I am on library databases and news sites doing research.</p>
     <p>A Chrome extension made for my friend Kashaf, who researches for hours without a break and loses track of the articles she finds.</p>
 
     <h2>What it does</h2>
-    <ul>
-      <li><strong>Laps:</strong> start a timed lap for one car park (project), for example "30 min for STR." The icon shows the minutes left.</li>
-      <li><strong>🅿 Park button:</strong> one click on an article page saves it to that lap's car park.</li>
-      <li><strong>Pit stop:</strong> when time's up, a race car drives across the page and a break screen shows a recap of the lap: how long she worked and what she parked.</li>
-      <li><strong>Car Parks tab:</strong> every saved article, grouped by project. Click one to open it again.</li>
-      <li><strong>Stats tab:</strong> this week's laps, focus minutes and articles per car park. Resets every Monday.</li>
+    <ul class="features">
+      <li><strong>Laps</strong> Start a timed lap for one car park (project), for example "30 min for STR." The icon shows the minutes left.</li>
+      <li><strong>🅿 Park button</strong> One click on an article page saves it to that lap's car park.</li>
+      <li><strong>Pit stop</strong> When time's up, a race car drives across the page and a break screen shows a recap of the lap: how long she worked and what she parked.</li>
+      <li><strong>Car Parks tab</strong> Every saved article, grouped by project. Click one to open it again.</li>
+      <li><strong>Stats tab</strong> This week's laps, focus minutes and articles per car park. Resets every Monday.</li>
     </ul>
     <p>The Park button and pit stop run only on research sites: Babson library databases (EBSCO, ProQuest, JSTOR and others), business news (WSJ, The Economist, NYT, FT, Bloomberg, HBR) and free research sites (Google Scholar, SSRN, arXiv, PubMed).</p>
 
     <h2>Install it</h2>
-    <ol>
-      <li>Go to the <a href="https://github.com/Rania-305/Research-Race">GitHub repo</a>.</li>
-      <li>Click <strong>Code</strong>, then <strong>Download ZIP</strong>.</li>
-      <li>Unzip the file.</li>
-      <li>Open <code>chrome://extensions</code> in Chrome.</li>
-      <li>Turn on <strong>Developer mode</strong> (top right).</li>
-      <li>Click <strong>Load unpacked</strong> and pick the folder that holds <code>manifest.json</code>.</li>
-      <li>Pin Research Race to the toolbar and open it to start your first lap.</li>
+    <ol class="steps">
+      <li><span>Go to the <a href="https://github.com/Rania-305/Research-Race">GitHub repo</a>.</span></li>
+      <li><span>Click <strong>Code</strong>, then <strong>Download ZIP</strong>.</span></li>
+      <li><span>Unzip the file.</span></li>
+      <li><span>Open <code>chrome://extensions</code> in Chrome.</span></li>
+      <li><span>Turn on <strong>Developer mode</strong> (top right).</span></li>
+      <li><span>Click <strong>Load unpacked</strong> and pick the folder that holds <code>manifest.json</code>.</span></li>
+      <li><span>Pin Research Race to the toolbar and open it to start your first lap.</span></li>
     </ol>
   </main>
 </body>

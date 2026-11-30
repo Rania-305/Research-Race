@@ -132,8 +132,9 @@ They're worked out fresh every time from the saved dates. On Monday, `startOfWee
 
 **Key lines:**
 - `<a href="https://github.com/Rania-305/Research-Race">` — the link to the repo that step 1 sends people to. If the repo is renamed, this link must change too, or the install steps start at a dead link.
-- `<img class="logo" src="icons/icon128.png">` — reuses the extension's own icon by a relative path. Move or rename the `icons` folder and the image breaks.
-- `font: ... "Segoe UI", system-ui, Arial, sans-serif` — system fonts only, so nothing comes from a CDN.
+- `<svg class="logo-car" ...>`: the same race car drawing as the popup, pasted inline, so the page doesn't need an image file. Delete it and the header shows only the title.
+- `src: url("fonts/SairaCondensed-ExtraBold.ttf")` in `@font-face`: the page loads the same fonts as the popup from the repo, so nothing comes from a CDN. Move the `fonts` folder and the page quietly falls back to a plain system font.
+- `.steps li::before { content: counter(step); }`: draws the big teal step numbers. Remove it and the install steps lose their numbers, because `list-style: none` hides the normal ones.
 
 **Professor might ask:** *Does Chrome use `index.html`?*
 No. Chrome only loads the files `manifest.json` names (`popup.html`, `background.js`, `content.js`, `content.css`, the icons). `index.html` is just the page GitHub Pages shows at the live link.
@@ -165,3 +166,17 @@ The popup's countdown is only a display; it closes when the popup closes. The re
 
 **Professor might ask:** *How do the tracks "appear" behind the car if nothing is drawn frame by frame?*
 The whole strip of tread marks exists from the start, but `clip-path: inset(0 100% 0 0)` hides all of it. The animation shrinks that hidden part to `0`, uncovering the strip from left to right at the same speed the car moves.
+
+---
+
+## 12. Popup look and ‹ › pickers (`popup.html`, `popup.css`, `popup.js` → `stepCarPark`, `stepMinutes`)
+
+**What it does:** The popup uses flat colors with hard black shadows instead of glows, Saira Condensed for headings and Inter for text (both saved in `fonts/`, no CDN). The car park and lap length are picked with ‹ › arrows, and the lap's progress bar is drawn as two tire tracks that fill in pink.
+
+**Key lines:**
+- `chosenPark = parks[(i + direction + parks.length) % parks.length];`: the `% parks.length` wraps around, so › on the last car park goes back to the first. Without `+ parks.length`, ‹ on the first car park would give index -1 and show nothing.
+- `Math.min(120, Math.max(1, next))` in `stepMinutes`: keeps the arrows inside 1–120. Remove it and the arrows could make 0 or 125, which `startLap` would then reject.
+- `src: url("fonts/SairaCondensed-ExtraBold.ttf")` in `@font-face`: the font loads from inside the extension. If the file is moved, Chrome silently falls back to a plain system font.
+
+**Professor might ask:** *Can she still type a bad number of minutes?*
+Yes, the number in the middle of ‹ 30 MIN › is still a text box she can type in. `startLap` still checks it is a whole number from 1 to 120, and turns it red with "Pick 1–120 minutes." if not.

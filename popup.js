@@ -2,6 +2,7 @@
 
 let state = {};         // the latest data saved in chrome.storage.local
 let selectedPark = '';  // which car park the Car Parks tab is showing
+let chosenPark = '';    // which car park the Timer tab's ‹ › picker is showing
 let countdownId = null; // the popup's 1-second countdown (fine here: only the background must not use timers)
 
 const $ = (id) => document.getElementById(id);
@@ -56,17 +57,15 @@ function renderTimer() {
   $('running').hidden = !lap;
   $('pit-banner').hidden = !state.pitStop;
 
-  // Fill the car park list, keeping her choice (or her last car park) selected.
-  const select = $('carpark-select');
-  const chosen = select.value || state.lastCarPark;
-  select.replaceChildren(new Option('Choose a car park', ''));
-  state.carParks.forEach((name) => select.add(new Option(name, name)));
-  select.value = state.carParks.includes(chosen) ? chosen : '';
+  // Keep her choice in the picker, or start on her last car park (or the first one).
+  if (!state.carParks.includes(chosenPark)) {
+    chosenPark = state.carParks.includes(state.lastCarPark) ? state.lastCarPark : (state.carParks[0] || '');
+  }
+  $('carpark-name').textContent = chosenPark;
 
   const noCarParks = state.carParks.length === 0;
   $('first-carpark').hidden = !noCarParks;
-  $('carpark-label').hidden = noCarParks;
-  select.hidden = noCarParks;
+  $('carpark-row').hidden = noCarParks;
   $('start').disabled = noCarParks;
 
   clearInterval(countdownId);
@@ -92,6 +91,24 @@ function tick() {
   $('road-fill').style.width = (done * 100) + '%';
 }
 
+// Moves the car park picker one step left (-1) or right (+1), wrapping around at the ends.
+function stepCarPark(direction) {
+  const parks = state.carParks;
+  if (parks.length === 0) return;
+  const i = parks.indexOf(chosenPark);
+  chosenPark = parks[(i + direction + parks.length) % parks.length];
+  $('carpark-name').textContent = chosenPark;
+}
+
+// Moves the lap length to the next multiple of 5 down (-1) or up (+1), kept between 1 and 120.
+function stepMinutes(direction) {
+  const box = $('minutes');
+  const now = Number(box.value) || 30;
+  const next = direction > 0 ? Math.floor(now / 5) * 5 + 5 : Math.ceil(now / 5) * 5 - 5;
+  box.value = Math.min(120, Math.max(1, next));
+  showError(box, 'minutes-error', '');
+}
+
 // Adds a new car park after checking the name isn't blank or already used.
 async function addCarPark() {
   const input = $('new-carpark');
@@ -104,17 +121,17 @@ async function addCarPark() {
   if (error) return;
 
   input.value = '';
+  chosenPark = name; // show the new car park in the picker
   await chrome.storage.local.set({ carParks: [...state.carParks, name] });
   await render();
-  $('carpark-select').value = name;
 }
 
 // Checks the inputs, saves the lap with its end time, and sets the alarms that end it.
 async function startLap() {
-  const carPark = $('carpark-select').value;
+  const carPark = chosenPark;
   const minutes = Number($('minutes').value);
   const minutesOk = Number.isInteger(minutes) && minutes >= 1 && minutes <= 120;
-  showError($('carpark-select'), 'start-error', carPark ? '' : 'Pick a car park first.');
+  showError($('carpark-row'), 'start-error', carPark ? '' : 'Pick a car park first.');
   showError($('minutes'), 'minutes-error', minutesOk ? '' : 'Pick 1–120 minutes.');
   if (!carPark || !minutesOk) return;
 
@@ -277,9 +294,10 @@ function renderStats() {
 // Hooks up the buttons and draws the popup when it opens.
 async function init() {
   document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
-  document.querySelectorAll('.time-btn').forEach((b) => b.addEventListener('click', () => {
-    $('minutes').value = b.dataset.min;
-  }));
+  $('park-prev').addEventListener('click', () => stepCarPark(-1));
+  $('park-next').addEventListener('click', () => stepCarPark(1));
+  $('min-down').addEventListener('click', () => stepMinutes(-1));
+  $('min-up').addEventListener('click', () => stepMinutes(1));
   $('add-carpark').addEventListener('click', addCarPark);
   $('start').addEventListener('click', startLap);
   $('pause').addEventListener('click', togglePause);
