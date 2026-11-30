@@ -7,7 +7,7 @@ Everything lives in `chrome.storage.local`. The popup, the background script and
 | Key | What it holds |
 |---|---|
 | `carParks` | List of car park names, e.g. `["STR", "MAC"]` |
-| `currentLap` | The running lap: car park, minutes, start time, **end time** (`endsAt`). `null` when no lap |
+| `currentLap` | The running lap: car park, minutes, start time, **end time** (`endsAt`), and `pausedLeft` (ms left) only while paused. `null` when no lap |
 | `laps` | Every finished lap, with its car park, minutes and `endedAt` |
 | `articles` | Every parked article: title, authors, date, DOI, source, URL, note, **car park, lap id, spot, `savedAt`** |
 | `pitStop` | The waiting/running break: which lap it's for and when the break ends. `null` when no break |
@@ -123,3 +123,45 @@ Titles come from websites. `textContent` always shows them as plain text; `inner
 
 **Professor might ask:** *How do the stats "reset" on Monday?*
 They're worked out fresh every time from the saved dates. On Monday, `startOfWeek()` moves forward, so last week's laps just stop matching the filter.
+
+---
+
+## 9. Project page (`index.html`)
+
+**What it does:** The public web page for the project, deployed on GitHub Pages. It says what the extension does and repeats the install steps. It is not part of the extension: `manifest.json` never loads it.
+
+**Key lines:**
+- `<a href="https://github.com/Rania-305/Research-Race">` — the link to the repo that step 1 sends people to. If the repo is renamed, this link must change too, or the install steps start at a dead link.
+- `<img class="logo" src="icons/icon128.png">` — reuses the extension's own icon by a relative path. Move or rename the `icons` folder and the image breaks.
+- `font: ... "Segoe UI", system-ui, Arial, sans-serif` — system fonts only, so nothing comes from a CDN.
+
+**Professor might ask:** *Does Chrome use `index.html`?*
+No. Chrome only loads the files `manifest.json` names (`popup.html`, `background.js`, `content.js`, `content.css`, the icons). `index.html` is just the page GitHub Pages shows at the live link.
+
+---
+
+## 10. Pause and stop a lap (`popup.js` → `togglePause`, `stopLap`)
+
+**What it does:** While a lap is running, **Pause** freezes the countdown and **Resume** carries on from the same time left. **Stop lap** ends the lap early with no pit stop. A stopped lap isn't counted in Stats, but any articles she parked during it stay in their car park.
+
+**Key lines:**
+- `pausedLeft: Math.max(0, lap.endsAt - now)` — saves how much time was left at the moment she paused. Without it, Resume wouldn't know where to start from.
+- `endsAt: now + pausedLeft` (on Resume) — moves the end time forward by however long she was paused. If it kept the old `endsAt`, the paused time would still be counted and the lap would end early (or instantly).
+- `chrome.alarms.clear('rr-lap-end')` — cancels the alarm that ends the lap. Remove it and the pit stop still starts at the old time, even while paused or after Stop.
+
+**Professor might ask:** *Why not just stop the countdown in the popup?*
+The popup's countdown is only a display; it closes when the popup closes. The real timer is the Chrome alarm plus the saved `endsAt`, so pausing has to cancel the alarm and save the time left, and resuming makes a new alarm.
+
+---
+
+## 11. Car and tire tracks (`content.js` → `CAR_SVG`, `driveCar`; `content.css` → `#rr-car`, `#rr-tracks`)
+
+**What it does:** The race car is drawn from above. As it drives across the page it leaves two dark tire tracks behind its rear wheels, and the tracks fade out before the pit stop screen opens. The same drawing is the small car that slides in when she parks an article.
+
+**Key lines:**
+- `width: calc(100vw + 220px)` on `#rr-tracks`: the track strip is exactly as long as the car's trip (`translateX(-220px)` to `100vw`). Change one number without the other and the tracks run ahead of the car or lag behind it.
+- `rr-tracks-draw 2.2s ease-in` uses the same length and easing as `rr-drive 2.2s ease-in`. Change either one alone and the tracks stop lining up with the wheels.
+- `if (event.animationName !== 'rr-tracks-fade') return;`: the strip fires `animationend` twice, once when the drawing finishes and once when the fade finishes. Remove this line and the pit stop opens before the tracks have faded.
+
+**Professor might ask:** *How do the tracks "appear" behind the car if nothing is drawn frame by frame?*
+The whole strip of tread marks exists from the start, but `clip-path: inset(0 100% 0 0)` hides all of it. The animation shrinks that hidden part to `0`, uncovering the strip from left to right at the same speed the car moves.

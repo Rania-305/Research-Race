@@ -4,22 +4,25 @@ const BREAK_MINUTES = 5;
 let pitShowing = false; // true while the car or the pit stop screen is on this page
 let breakTimer = null;  // the 1-second countdown on the pit stop screen
 
-// Our own hand-drawn race car. It's fixed markup we wrote, never text from the page.
+// Our own hand-drawn race car, seen from above and facing right. It's fixed markup we wrote, never text from the page.
 const CAR_SVG = `
-<svg viewBox="0 0 240 70" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="rr-trail-gradient" x1="0" x2="1">
-      <stop offset="0" stop-color="#FF2E88" stop-opacity="0"/>
-      <stop offset="1" stop-color="#FF2E88" stop-opacity="0.9"/>
-    </linearGradient>
-  </defs>
-  <rect x="0" y="38" width="95" height="6" fill="url(#rr-trail-gradient)"/>
-  <path d="M90 52 L108 32 L150 22 L186 24 L216 36 L234 44 L234 52 Z" fill="#9B5CFF" stroke="#FF2E88" stroke-width="2"/>
-  <path d="M118 34 L150 27 L172 28 L182 37 L118 39 Z" fill="#0D0A1F" stroke="#00E5D4" stroke-width="1.5"/>
-  <circle cx="122" cy="52" r="10" fill="#0D0A1F" stroke="#00E5D4" stroke-width="3"/>
-  <circle cx="204" cy="52" r="10" fill="#0D0A1F" stroke="#00E5D4" stroke-width="3"/>
-  <rect x="226" y="41" width="8" height="4" fill="#00E5D4"/>
-  <polygon points="234,41 240,36 240,52 234,45" fill="#00E5D4" opacity="0.5"/>
+<svg viewBox="0 0 160 72" xmlns="http://www.w3.org/2000/svg">
+  <rect x="22" y="4" width="26" height="10" rx="3" fill="#0D0A1F" stroke="#FFFFFF" stroke-width="1.5"/>
+  <rect x="22" y="58" width="26" height="10" rx="3" fill="#0D0A1F" stroke="#FFFFFF" stroke-width="1.5"/>
+  <rect x="104" y="4" width="22" height="10" rx="3" fill="#0D0A1F" stroke="#FFFFFF" stroke-width="1.5"/>
+  <rect x="104" y="58" width="22" height="10" rx="3" fill="#0D0A1F" stroke="#FFFFFF" stroke-width="1.5"/>
+  <path d="M14 12 H100 C120 12 136 18 150 26 Q158 30 158 36 Q158 42 150 46 C136 54 120 60 100 60 H14 Q8 60 8 54 V18 Q8 12 14 12 Z"
+        fill="#0D0A1F" stroke="#FFFFFF" stroke-width="2"/>
+  <rect x="12" y="31" width="128" height="3" fill="#FF2E88"/>
+  <rect x="12" y="38" width="128" height="3" fill="#FF2E88"/>
+  <rect x="11" y="15" width="4" height="9" fill="#FF2E88"/>
+  <rect x="11" y="48" width="4" height="9" fill="#FF2E88"/>
+  <rect x="146" y="28" width="6" height="3" fill="#00E5D4"/>
+  <rect x="146" y="41" width="6" height="3" fill="#00E5D4"/>
+  <path d="M74 21 H94 Q110 23 112 36 Q110 49 94 51 H74 Q68 36 74 21 Z" fill="#9B5CFF" fill-opacity="0.45" stroke="#FFFFFF" stroke-width="1.5"/>
+  <circle cx="84" cy="36" r="6" fill="#FFFFFF"/>
+  <rect x="87" y="33" width="3" height="6" fill="#00E5D4"/>
+  <rect x="2" y="6" width="8" height="60" rx="2" fill="#0D0A1F" stroke="#FFFFFF" stroke-width="1.5"/>
 </svg>`;
 
 // Makes an element with a class and plain text (textContent, so page text can't run as code).
@@ -157,16 +160,23 @@ async function checkPitStop() {
   driveCar(() => showPitStop(pitStop));
 }
 
-// Drives the race car across the screen, then runs whenDone.
+// Drives the race car across the screen leaving tire tracks, lets the tracks fade, then runs whenDone.
 function driveCar(whenDone) {
+  const tracks = makeEl('div', '');
+  tracks.id = 'rr-tracks';
+  tracks.append(makeEl('div', 'rr-track rr-track-top'), makeEl('div', 'rr-track rr-track-bottom'));
+  tracks.addEventListener('animationend', (event) => {
+    if (event.animationName !== 'rr-tracks-fade') return; // wait for the fade, not the drawing
+    tracks.remove();
+    whenDone();
+  });
+
   const car = makeEl('div', '');
   car.id = 'rr-car';
   car.innerHTML = CAR_SVG; // our own fixed drawing, never page text
-  car.addEventListener('animationend', () => {
-    car.remove();
-    whenDone();
-  });
-  document.body.appendChild(car);
+  car.addEventListener('animationend', () => car.remove());
+
+  document.body.append(tracks, car);
 }
 
 // Covers the page with the PIT STOP screen: the break countdown and the lap recap.
@@ -225,8 +235,10 @@ function hidePitStop() {
   pitShowing = false;
   clearInterval(breakTimer);
   const car = document.getElementById('rr-car');
+  const tracks = document.getElementById('rr-tracks');
   const screen = document.getElementById('rr-pit');
   if (car) car.remove();
+  if (tracks) tracks.remove();
   if (screen) screen.remove();
 }
 

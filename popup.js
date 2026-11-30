@@ -71,7 +71,9 @@ function renderTimer() {
 
   clearInterval(countdownId);
   if (lap) {
-    $('lap-label').textContent = 'Lap for ' + lap.carPark;
+    const paused = lap.pausedLeft !== undefined;
+    $('lap-label').textContent = 'Lap for ' + lap.carPark + (paused ? ' (paused)' : '');
+    $('pause').textContent = paused ? 'Resume' : 'Pause';
     tick();
     countdownId = setInterval(tick, 1000);
   }
@@ -81,7 +83,8 @@ function renderTimer() {
 function tick() {
   const lap = state.currentLap;
   if (!lap) return;
-  const left = Math.max(0, lap.endsAt - Date.now());
+  // While paused, the time left is frozen at what was saved when she clicked Pause.
+  const left = lap.pausedLeft !== undefined ? lap.pausedLeft : Math.max(0, lap.endsAt - Date.now());
   const mins = Math.floor(left / 60000);
   const secs = Math.floor((left % 60000) / 1000);
   $('countdown').textContent = `${mins}:${String(secs).padStart(2, '0')}`;
@@ -126,6 +129,32 @@ async function startLap() {
   await chrome.storage.local.set({ currentLap, pitStop: null, lastCarPark: carPark, lastMinutes: minutes });
   await chrome.alarms.create('rr-lap-end', { when: currentLap.endsAt });
   await chrome.alarms.create('rr-tick', { when: now + 60000, periodInMinutes: 1 });
+}
+
+// Pauses the running lap (saves the time left and cancels the alarms), or resumes a paused one.
+async function togglePause() {
+  const lap = state.currentLap;
+  if (!lap) return;
+  const now = Date.now();
+
+  if (lap.pausedLeft === undefined) {
+    await chrome.alarms.clear('rr-lap-end');
+    await chrome.alarms.clear('rr-tick');
+    await chrome.storage.local.set({ currentLap: { ...lap, pausedLeft: Math.max(0, lap.endsAt - now) } });
+  } else {
+    const { pausedLeft, ...rest } = lap;
+    const currentLap = { ...rest, endsAt: now + pausedLeft };
+    await chrome.storage.local.set({ currentLap });
+    await chrome.alarms.create('rr-lap-end', { when: currentLap.endsAt });
+    await chrome.alarms.create('rr-tick', { when: now + 60000, periodInMinutes: 1 });
+  }
+}
+
+// Stops the lap early: no pit stop, and it isn't counted in Stats. Articles she parked stay parked.
+async function stopLap() {
+  await chrome.alarms.clear('rr-lap-end');
+  await chrome.alarms.clear('rr-tick');
+  await chrome.storage.local.set({ currentLap: null });
 }
 
 // Checks the open tab: says "Can't park here" if the Park button isn't there,
@@ -253,6 +282,8 @@ async function init() {
   }));
   $('add-carpark').addEventListener('click', addCarPark);
   $('start').addEventListener('click', startLap);
+  $('pause').addEventListener('click', togglePause);
+  $('stop').addEventListener('click', stopLap);
   chrome.storage.onChanged.addListener(render);
 
   await render();

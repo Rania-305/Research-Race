@@ -21,7 +21,9 @@ chrome.runtime.onStartup.addListener(() => {
 async function updateBadge() {
   const { currentLap, pitStop } = await chrome.storage.local.get(['currentLap', 'pitStop']);
   if (currentLap) {
-    const minutesLeft = Math.max(0, Math.ceil((currentLap.endsAt - Date.now()) / 60000));
+    // A paused lap keeps the time left it had when she clicked Pause.
+    const msLeft = currentLap.pausedLeft !== undefined ? currentLap.pausedLeft : currentLap.endsAt - Date.now();
+    const minutesLeft = Math.max(0, Math.ceil(msLeft / 60000));
     await chrome.action.setBadgeBackgroundColor({ color: '#9B5CFF' });
     await chrome.action.setBadgeText({ text: String(minutesLeft) });
   } else if (pitStop) {

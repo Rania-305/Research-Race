@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Research Race</title>
+  <link rel="icon" href="icons/icon48.png">
+  <style>
+    /* Same Miami-at-night colors as the extension, system fonts only (nothing from a CDN). */
+    body {
+      margin: 0;
+      padding: 40px 16px;
+      background: #0D0A1F;
+      color: #FFFFFF;
+      font: 16px/1.6 "Segoe UI", system-ui, Arial, sans-serif;
+    }
+    main {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+    h1 {
+      margin: 0;
+      font-size: 40px;
+      color: #FF2E88;
+      text-shadow: 0 0 12px #FF2E88;
+    }
+    h2 {
+      margin-top: 36px;
+      color: #00E5D4;
+    }
+    .logo {
+      width: 64px;
+      height: 64px;
+    }
+    .wish {
+      font-size: 19px;
+      border-left: 3px solid #9B5CFF;
+      padding-left: 14px;
+    }
+    a {
+      color: #00E5D4;
+    }
+    code {
+      color: #FF2E88;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <img class="logo" src="icons/icon128.png" alt="">
+    <h1>Research Race</h1>
+    <p class="wish">I wish my browser would make me take a real break, and save the good articles I find, when I am on library databases and news sites doing research.</p>
+    <p>A Chrome extension made for my friend Kashaf, who researches for hours without a break and loses track of the articles she finds.</p>
+
+    <h2>What it does</h2>
+    <ul>
+      <li><strong>Laps:</strong> start a timed lap for one car park (project), for example "30 min for STR." The icon shows the minutes left.</li>
+      <li><strong>🅿 Park button:</strong> one click on an article page saves it to that lap's car park.</li>
+      <li><strong>Pit stop:</strong> when time's up, a race car drives across the page and a break screen shows a recap of the lap: how long she worked and what she parked.</li>
+      <li><strong>Car Parks tab:</strong> every saved article, grouped by project. Click one to open it again.</li>
+      <li><strong>Stats tab:</strong> this week's laps, focus minutes and articles per car park. Resets every Monday.</li>
+    </ul>
+    <p>The Park button and pit stop run only on research sites: Babson library databases (EBSCO, ProQuest, JSTOR and others), business news (WSJ, The Economist, NYT, FT, Bloomberg, HBR) and free research sites (Google Scholar, SSRN, arXiv, PubMed).</p>
+
+    <h2>Install it</h2>
+    <ol>
+      <li>Go to the <a href="https://github.com/Rania-305/Research-Race">GitHub repo</a>.</li>
+      <li>Click <strong>Code</strong>, then <strong>Download ZIP</strong>.</li>
+      <li>Unzip the file.</li>
+      <li>Open <code>chrome://extensions</code> in Chrome.</li>
+      <li>Turn on <strong>Developer mode</strong> (top right).</li>
+      <li>Click <strong>Load unpacked</strong> and pick the folder that holds <code>manifest.json</code>.</li>
+      <li>Pin Research Race to the toolbar and open it to start your first lap.</li>
+    </ol>
+  </main>
+</body>
+</html>

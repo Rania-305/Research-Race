@@ -90,21 +90,21 @@
 #rr-panel .rr-mini-car {
   all: initial;
   display: block;
-  width: 120px;
-  height: 35px;
+  width: 100px;
+  height: 45px;
   animation: rr-slide-in 0.8s ease-out;
 }
 #rr-panel .rr-mini-car svg {
   display: block;
-  width: 120px;
-  height: 35px;
+  width: 100px;
+  height: 45px;
 }
 @keyframes rr-slide-in {
   from { transform: translateX(-160px); }
   to   { transform: translateX(0); }
 }
 
-/* ---------- Race car driving across the page ---------- */
+/* ---------- Race car driving across the page (seen from above) ---------- */
 #rr-car {
   all: initial;
   position: fixed;
@@ -112,19 +112,59 @@
   left: 0;
   z-index: 2147483647;
   display: block;
-  width: 240px;
-  height: 70px;
+  width: 200px;
+  height: 90px;
   pointer-events: none;
   animation: rr-drive 2.2s ease-in forwards;
 }
 #rr-car svg {
   display: block;
-  width: 240px;
-  height: 70px;
+  width: 200px;
+  height: 90px;
 }
 @keyframes rr-drive {
-  from { transform: translateX(-260px); }
+  from { transform: translateX(-220px); }
   to   { transform: translateX(100vw); }
+}
+
+/* ---------- Tire tracks left behind the car ----------
+   The strip starts 44px right of where the car starts (under the rear wheels) and is
+   exactly as wide as the car's trip (100vw + 220px), so uncovering it from left to right
+   with the same 2.2s ease-in keeps its edge right under the rear wheels. */
+#rr-tracks {
+  all: initial;
+  position: fixed;
+  top: 40%;
+  left: -176px;
+  z-index: 2147483647;
+  display: block;
+  width: calc(100vw + 220px);
+  height: 90px;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 45%);
+  mask-image: linear-gradient(to right, transparent, #000 45%);
+  animation:
+    rr-tracks-draw 2.2s ease-in forwards,
+    rr-tracks-fade 0.9s ease-out 2.2s forwards;
+}
+#rr-tracks .rr-track {
+  all: initial;
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: block;
+  height: 11px;
+  /* tread marks: short dark bars with gaps */
+  background: repeating-linear-gradient(90deg, rgba(13, 10, 31, 0.55) 0 7px, transparent 7px 11px);
+}
+#rr-tracks .rr-track-top    { top: 6px; }
+#rr-tracks .rr-track-bottom { top: 73px; }
+@keyframes rr-tracks-draw {
+  from { clip-path: inset(0 100% 0 0); }
+  to   { clip-path: inset(0 0 0 0); }
+}
+@keyframes rr-tracks-fade {
+  to { opacity: 0; }
 }
 
 /* ---------- PIT STOP screen ---------- */
