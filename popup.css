@@ -1,0 +1,300 @@
+/* popup.css: Miami-at-night look for the popup. */
+
+body {
+  width: 340px;
+  min-height: 420px;
+  margin: 0;
+  padding: 0 14px 14px;
+  background: #0D0A1F;
+  color: #FFFFFF;
+  font: 13px "Segoe UI", system-ui, Arial, sans-serif;
+  position: relative;
+}
+
+/* 80s grid fading into the horizon at the bottom */
+body::before {
+  content: "";
+  position: fixed;
+  left: -50%;
+  right: -50%;
+  bottom: 0;
+  height: 160px;
+  background-image:
+    linear-gradient(rgba(155, 92, 255, 0.4) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(155, 92, 255, 0.4) 1px, transparent 1px);
+  background-size: 26px 26px;
+  transform: perspective(200px) rotateX(60deg);
+  transform-origin: bottom;
+  -webkit-mask-image: linear-gradient(to top, black, transparent);
+  pointer-events: none;
+  z-index: 0;
+}
+
+header, nav, section {
+  position: relative;
+  z-index: 1;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 10px;
+}
+.palm {
+  width: 28px;
+  height: 35px;
+}
+h1 {
+  margin: 0;
+  color: #FF2E88;
+  font: bold 26px Impact, "Arial Narrow", sans-serif;
+  letter-spacing: 2px;
+  text-shadow: 0 0 10px #FF2E88;
+}
+
+/* Tabs */
+.tabs {
+  display: flex;
+  gap: 6px;
+  margin: 10px 0;
+}
+.tab {
+  flex: 1;
+  padding: 6px;
+  border: 1px solid #9B5CFF;
+  border-radius: 6px;
+  background: transparent;
+  color: #FFFFFF;
+  font: bold 13px "Segoe UI", system-ui, Arial, sans-serif;
+  cursor: pointer;
+}
+.tab.active {
+  background: #9B5CFF;
+  box-shadow: 0 0 10px #9B5CFF;
+}
+
+/* Glowing see-through panels */
+.panel {
+  padding: 12px;
+  border: 1px solid #9B5CFF;
+  border-radius: 10px;
+  background: rgba(13, 10, 31, 0.75);
+  box-shadow: 0 0 10px rgba(155, 92, 255, 0.5);
+}
+
+.label {
+  display: block;
+  margin: 8px 0 4px;
+  color: #00E5D4;
+  font-weight: bold;
+}
+.row {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+input, select {
+  box-sizing: border-box;
+  padding: 6px 8px;
+  border: 1px solid #9B5CFF;
+  border-radius: 6px;
+  background: #0D0A1F;
+  color: #FFFFFF;
+  font: 13px "Segoe UI", system-ui, Arial, sans-serif;
+}
+select {
+  width: 100%;
+}
+#new-carpark {
+  flex: 1;
+}
+#minutes {
+  width: 70px;
+}
+.invalid {
+  border-color: #FF2E88;
+  box-shadow: 0 0 8px #FF2E88;
+}
+.error {
+  min-height: 0;
+  margin: 4px 0 0;
+  color: #FF2E88;
+}
+
+.small-btn, .time-btn {
+  padding: 6px 12px;
+  border: 1px solid #00E5D4;
+  border-radius: 6px;
+  background: transparent;
+  color: #00E5D4;
+  font: bold 13px "Segoe UI", system-ui, Arial, sans-serif;
+  cursor: pointer;
+}
+.small-btn:hover, .time-btn:hover {
+  background: #00E5D4;
+  color: #0D0A1F;
+}
+
+.start-btn {
+  width: 100%;
+  margin-top: 14px;
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  background: #FF2E88;
+  color: #FFFFFF;
+  font: bold 20px Impact, "Arial Narrow", sans-serif;
+  letter-spacing: 2px;
+  box-shadow: 0 0 14px #FF2E88;
+  cursor: pointer;
+}
+.start-btn:disabled {
+  background: #4a4560;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* Lap running */
+.lap-label {
+  margin: 4px 0;
+  color: #00E5D4;
+  font-weight: bold;
+  text-align: center;
+}
+.countdown {
+  margin: 0;
+  color: #FFFFFF;
+  font: bold 64px Impact, "Arial Narrow", sans-serif;
+  text-align: center;
+  text-shadow: 0 0 14px #9B5CFF;
+}
+/* Road-shaped progress bar with a dashed center line */
+.road {
+  position: relative;
+  height: 22px;
+  margin-top: 10px;
+  border-top: 2px solid #FFFFFF;
+  border-bottom: 2px solid #FFFFFF;
+  background:
+    repeating-linear-gradient(90deg, #FFFFFF 0 12px, transparent 12px 24px) center / 100% 2px no-repeat,
+    #2a2540;
+}
+.road-fill {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, rgba(255, 46, 136, 0.2), #FF2E88);
+  box-shadow: 0 0 10px #FF2E88;
+}
+
+.pit-banner {
+  margin-bottom: 8px;
+  padding: 8px;
+  border: 1px solid #FF2E88;
+  border-radius: 6px;
+  color: #FF2E88;
+  font: bold 16px Impact, "Arial Narrow", sans-serif;
+  letter-spacing: 1px;
+  text-align: center;
+}
+.page-status {
+  margin: 10px 0 0;
+  color: #b9b2d6;
+  text-align: center;
+}
+
+/* Car Parks: neon signs and parking tickets */
+.signs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.sign {
+  padding: 4px 12px;
+  border: 2px solid #00E5D4;
+  border-radius: 6px;
+  background: transparent;
+  color: #00E5D4;
+  font: bold 16px Impact, "Arial Narrow", sans-serif;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+.sign.active {
+  color: #0D0A1F;
+  background: #00E5D4;
+  box-shadow: 0 0 10px #00E5D4;
+}
+.ticket {
+  display: block;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 8px 10px;
+  border: 1px dashed #FFFFFF;
+  border-left: 4px solid #FF2E88;
+  border-radius: 4px;
+  background: rgba(155, 92, 255, 0.12);
+  color: #FFFFFF;
+  text-align: left;
+  font: 13px "Segoe UI", system-ui, Arial, sans-serif;
+  cursor: pointer;
+}
+.ticket:hover {
+  background: rgba(155, 92, 255, 0.3);
+}
+.spot {
+  display: block;
+  color: #FF2E88;
+  font: bold 12px Impact, "Arial Narrow", sans-serif;
+  letter-spacing: 1px;
+}
+.ticket-title {
+  display: block;
+  font-weight: bold;
+}
+.ticket-meta, .ticket-note {
+  display: block;
+  margin-top: 2px;
+  color: #b9b2d6;
+  font-size: 12px;
+}
+.ticket-note {
+  color: #00E5D4;
+}
+.empty {
+  margin: 20px 0;
+  color: #b9b2d6;
+  text-align: center;
+}
+
+/* Stats: neon bars like a leaderboard */
+.totals {
+  margin: 0 0 12px;
+  color: #FFFFFF;
+  font: bold 18px Impact, "Arial Narrow", sans-serif;
+  letter-spacing: 1px;
+  text-align: center;
+}
+.stat-row {
+  margin-bottom: 10px;
+}
+.stat-name {
+  color: #00E5D4;
+  font-weight: bold;
+}
+.stat-bar {
+  height: 8px;
+  margin: 4px 0;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #9B5CFF, #FF2E88);
+  box-shadow: 0 0 8px #FF2E88;
+}
+.stat-detail {
+  color: #b9b2d6;
+  font-size: 12px;
+}

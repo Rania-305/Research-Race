@@ -1,0 +1,212 @@
+/* content.css: styles for everything Research Race adds to a page.
+   Every rule starts with "all: initial" so the site's own styles can't leak in,
+   and every name starts with rr- so ours can't leak out. */
+
+/* ---------- Park button ---------- */
+#rr-park-btn {
+  all: initial;
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 2147483646;
+  padding: 8px 14px;
+  border: 2px solid #FF2E88;
+  border-radius: 20px;
+  background: #0D0A1F;
+  color: #FFFFFF;
+  font: bold 14px "Segoe UI", system-ui, Arial, sans-serif;
+  box-shadow: 0 0 10px #FF2E88;
+  cursor: pointer;
+}
+#rr-park-btn:hover {
+  box-shadow: 0 0 16px #FF2E88, 0 0 4px #00E5D4;
+}
+
+/* ---------- Panel above the Park button ---------- */
+#rr-panel {
+  all: initial;
+  position: fixed;
+  right: 20px;
+  bottom: 70px;
+  z-index: 2147483646;
+  display: block;
+  width: 260px;
+  padding: 14px;
+  border: 1px solid #9B5CFF;
+  border-radius: 10px;
+  background: rgba(13, 10, 31, 0.95);
+  box-shadow: 0 0 12px rgba(155, 92, 255, 0.7);
+  color: #FFFFFF;
+  font: 13px "Segoe UI", system-ui, Arial, sans-serif;
+  overflow: hidden;
+}
+#rr-panel .rr-text {
+  all: initial;
+  display: block;
+  margin: 4px 0 8px;
+  color: #FFFFFF;
+  font: 13px "Segoe UI", system-ui, Arial, sans-serif;
+}
+#rr-panel .rr-warn {
+  color: #FF2E88;
+  font-weight: bold;
+}
+#rr-panel .rr-close {
+  all: initial;
+  float: right;
+  color: #FFFFFF;
+  font: bold 16px Arial, sans-serif;
+  cursor: pointer;
+}
+#rr-panel .rr-choice,
+#rr-panel .rr-save {
+  all: initial;
+  display: inline-block;
+  margin: 4px 6px 0 0;
+  padding: 5px 12px;
+  border: 1px solid #00E5D4;
+  border-radius: 6px;
+  color: #00E5D4;
+  font: bold 13px "Segoe UI", system-ui, Arial, sans-serif;
+  cursor: pointer;
+}
+#rr-panel .rr-choice:hover,
+#rr-panel .rr-save:hover {
+  background: #00E5D4;
+  color: #0D0A1F;
+}
+#rr-panel .rr-note {
+  all: initial;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid #9B5CFF;
+  border-radius: 6px;
+  background: #0D0A1F;
+  color: #FFFFFF;
+  font: 13px "Segoe UI", system-ui, Arial, sans-serif;
+}
+#rr-panel .rr-mini-car {
+  all: initial;
+  display: block;
+  width: 120px;
+  height: 35px;
+  animation: rr-slide-in 0.8s ease-out;
+}
+#rr-panel .rr-mini-car svg {
+  display: block;
+  width: 120px;
+  height: 35px;
+}
+@keyframes rr-slide-in {
+  from { transform: translateX(-160px); }
+  to   { transform: translateX(0); }
+}
+
+/* ---------- Race car driving across the page ---------- */
+#rr-car {
+  all: initial;
+  position: fixed;
+  top: 40%;
+  left: 0;
+  z-index: 2147483647;
+  display: block;
+  width: 240px;
+  height: 70px;
+  pointer-events: none;
+  animation: rr-drive 2.2s ease-in forwards;
+}
+#rr-car svg {
+  display: block;
+  width: 240px;
+  height: 70px;
+}
+@keyframes rr-drive {
+  from { transform: translateX(-260px); }
+  to   { transform: translateX(100vw); }
+}
+
+/* ---------- PIT STOP screen ---------- */
+#rr-pit {
+  all: initial;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2147483647;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background:
+    linear-gradient(to top, rgba(155, 92, 255, 0.25), transparent 45%),
+    #0D0A1F;
+  color: #FFFFFF;
+  font: 16px "Segoe UI", system-ui, Arial, sans-serif;
+  text-align: center;
+  overflow: auto;
+}
+#rr-pit .rr-pit-title {
+  all: initial;
+  display: block;
+  color: #FF2E88;
+  font: bold 64px Impact, "Arial Narrow", sans-serif;
+  letter-spacing: 4px;
+  text-shadow: 0 0 18px #FF2E88;
+}
+#rr-pit .rr-countdown {
+  all: initial;
+  display: block;
+  margin: 8px 0 20px;
+  color: #00E5D4;
+  font: bold 48px Impact, "Arial Narrow", sans-serif;
+  text-shadow: 0 0 12px #00E5D4;
+}
+#rr-pit .rr-recap {
+  all: initial;
+  display: block;
+  color: #FFFFFF;
+  font: bold 18px "Segoe UI", system-ui, Arial, sans-serif;
+}
+#rr-pit .rr-list {
+  all: initial;
+  display: block;
+  margin: 12px 0 24px;
+  padding: 0;
+  max-width: 600px;
+  list-style: none;
+}
+#rr-pit .rr-item {
+  all: initial;
+  display: block;
+  margin: 6px 0;
+  padding: 6px 12px;
+  border-left: 3px solid #9B5CFF;
+  color: #FFFFFF;
+  font: 14px "Segoe UI", system-ui, Arial, sans-serif;
+  text-align: left;
+}
+#rr-pit .rr-sure {
+  all: initial;
+  display: block;
+  margin-bottom: 8px;
+  color: #FFFFFF;
+  font: 14px "Segoe UI", system-ui, Arial, sans-serif;
+}
+#rr-pit .rr-end {
+  all: initial;
+  display: inline-block;
+  padding: 8px 18px;
+  border: 1px solid #FF2E88;
+  border-radius: 6px;
+  color: #FF2E88;
+  font: bold 14px "Segoe UI", system-ui, Arial, sans-serif;
+  cursor: pointer;
+}
+#rr-pit .rr-end:hover {
+  background: #FF2E88;
+  color: #0D0A1F;
+}

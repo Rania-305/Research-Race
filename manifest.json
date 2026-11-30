@@ -1,0 +1,50 @@
+{
+  "manifest_version": 3,
+  "name": "Research Race",
+  "version": "1.0",
+  "description": "Research in laps: park articles as you go, then take a pit stop.",
+  "permissions": ["storage", "alarms", "notifications", "activeTab", "scripting"],
+  "background": { "service_worker": "background.js" },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.ebscohost.com/*",
+        "*://*.proquest.com/*",
+        "*://*.jstor.org/*",
+        "*://*.sciencedirect.com/*",
+        "*://*.sagepub.com/*",
+        "*://*.wiley.com/*",
+        "*://*.springer.com/*",
+        "*://*.tandfonline.com/*",
+        "*://*.emerald.com/*",
+        "*://*.factiva.com/*",
+        "*://*.ezproxy.babson.edu/*",
+        "*://*.wsj.com/*",
+        "*://*.economist.com/*",
+        "*://*.nytimes.com/*",
+        "*://*.ft.com/*",
+        "*://*.bloomberg.com/*",
+        "*://*.hbr.org/*",
+        "*://scholar.google.com/*",
+        "*://*.ssrn.com/*",
+        "*://*.arxiv.org/*",
+        "*://pubmed.ncbi.nlm.nih.gov/*"
+      ],
+      "js": ["content.js"],
+      "css": ["content.css"]
+    }
+  ]
+}

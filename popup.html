@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Research Race</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="header">
+    <!-- A palm tree shape we drew ourselves -->
+    <svg class="palm" viewBox="0 0 40 50" aria-hidden="true">
+      <path d="M20 50 C21 38 22 28 20 18" stroke="#9B5CFF" stroke-width="3" fill="none"/>
+      <path d="M20 18 C12 10 4 12 1 18 C8 14 14 15 20 18 Z" fill="#FF2E88"/>
+      <path d="M20 18 C28 10 36 12 39 18 C32 14 26 15 20 18 Z" fill="#FF2E88"/>
+      <path d="M20 18 C16 8 10 4 4 5 C11 8 15 12 20 18 Z" fill="#9B5CFF"/>
+      <path d="M20 18 C24 8 30 4 36 5 C29 8 25 12 20 18 Z" fill="#9B5CFF"/>
+    </svg>
+    <h1>RESEARCH RACE</h1>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="timer">Timer</button>
+    <button class="tab" data-tab="parks">Car Parks</button>
+    <button class="tab" data-tab="stats">Stats</button>
+  </nav>
+
+  <!-- Timer tab -->
+  <section id="timer" class="panel">
+    <div id="pit-banner" class="pit-banner" hidden>PIT STOP! Time for a break.</div>
+
+    <div id="setup">
+      <p id="first-carpark" class="label">Make your first car park</p>
+      <label id="carpark-label" class="label" for="carpark-select">Car park</label>
+      <select id="carpark-select"></select>
+      <div class="row">
+        <input id="new-carpark" type="text" placeholder="New car park, e.g. STR" maxlength="20">
+        <button id="add-carpark" class="small-btn">Add</button>
+      </div>
+      <p id="carpark-error" class="error"></p>
+
+      <label class="label" for="minutes">Minutes</label>
+      <div class="row">
+        <button class="time-btn" data-min="20">20</button>
+        <button class="time-btn" data-min="30">30</button>
+        <button class="time-btn" data-min="45">45</button>
+        <input id="minutes" type="number" min="1" max="120">
+      </div>
+      <p id="minutes-error" class="error"></p>
+
+      <button id="start" class="start-btn">START YOUR ENGINE</button>
+      <p id="start-error" class="error"></p>
+    </div>
+
+    <div id="running" hidden>
+      <p id="lap-label" class="lap-label"></p>
+      <p id="countdown" class="countdown">0:00</p>
+      <div class="road"><div id="road-fill" class="road-fill"></div></div>
+    </div>
+
+    <p id="page-status" class="page-status"></p>
+  </section>
+
+  <!-- Car Parks tab -->
+  <section id="parks" class="panel" hidden>
+    <div id="signs" class="signs"></div>
+    <div id="tickets"></div>
+  </section>
+
+  <!-- Stats tab -->
+  <section id="stats" class="panel" hidden>
+    <div id="stats-body"></div>
+  </section>
+
+  <script src="popup.js"></script>
+</body>
+</html>
