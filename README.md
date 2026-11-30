@@ -98,7 +98,7 @@ Crossref and DeepSeek were "if I have time" features in `PROPOSAL.md` and weren'
 **What I changed:**
 - I changed the features so that she could remove articles and car parks as she wished. I also added a section within the extension to manually add links to articles not included in content.js
 
-**Commit:** [UI Cleanup](https://github.com/Rania-305/Research-Race/commit/bb677b0)
+**Commit:** 
 
 ## AI output I didn't accept as-is
 
@@ -108,4 +108,4 @@ Crossref and DeepSeek were "if I have time" features in `PROPOSAL.md` and weren'
 
 **How I knew it needed changing:** I knew it needed changing because it looked like AI slop and was not presentable. On top of that, the extension was not very user friendly
 
-**Commit:** [TODO: commit message](TODO: paste the link to the commit on GitHub)
+**Commit:** [UI Cleanup](https://github.com/Rania-305/Research-Race/commit/bb677b0)
