@@ -1,4 +1,5 @@
-/* popup.css: the popup's look. Flat colors and hard shadows (no glow),
+/* popup.css: the popup's look, styled like a retro racing poster:
+   slanted shapes (skewX), speed lines, a purple-to-pink "track" band, and hard offset shadows.
    Saira Condensed for headings, Inter for everything else. Both fonts live in fonts/. */
 
 @font-face {
@@ -21,13 +22,14 @@ body {
   width: 360px;
   min-height: 440px;
   margin: 0;
-  padding: 0 16px 16px;
-  /* faint pink dot texture on Midnight */
+  padding: 0 16px 18px;
+  /* faint purple speed lines, slanted like the car is moving */
   background:
-    radial-gradient(rgba(255, 46, 136, 0.16) 1px, transparent 1.5px) 0 0 / 12px 12px,
+    repeating-linear-gradient(160deg, transparent 0 34px, rgba(155, 92, 255, 0.09) 34px 35px),
     #0D0A1F;
   color: #FFFFFF;
   font: 13px "Inter", system-ui, sans-serif;
+  overflow-x: hidden;
 }
 
 [hidden] {
@@ -38,55 +40,62 @@ button {
   cursor: pointer;
 }
 
-/* ---------- Header ---------- */
+/* ---------- Header: a purple-to-pink band with white speed lines, then teal + pink racing stripes ---------- */
 .header {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 14px 0 12px;
-  /* a tire track under the title */
-  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.14) 0 6px, transparent 6px 10px) bottom / 100% 4px no-repeat;
+  gap: 12px;
+  margin: 0 -16px;
+  padding: 16px 16px 14px;
+  background:
+    repeating-linear-gradient(165deg, transparent 0 10px, rgba(255, 255, 255, 0.13) 10px 11px),
+    linear-gradient(100deg, #9B5CFF, #FF2E88 75%);
+  border-bottom: 4px solid #00E5D4;
+  box-shadow: 0 4px 0 #FF2E88;
 }
 .logo-car {
-  width: 44px;
-  height: 20px;
+  width: 48px;
+  height: 22px;
   flex: none;
+  transform: rotate(-8deg);
 }
 h1 {
   margin: 0;
   color: #FFFFFF;
-  font: 800 32px/1 "Saira Condensed", sans-serif;
+  font: italic 800 34px/1 "Saira Condensed", sans-serif;
   letter-spacing: 1px;
-  text-shadow: 3px 3px 0 #000000;
+  text-shadow: 3px 3px 0 #0D0A1F;
 }
 .pink {
-  color: #FF2E88;
+  color: #0D0A1F;
+  text-shadow: 3px 3px 0 #FFFFFF;
 }
 
-/* ---------- Tabs ---------- */
+/* ---------- Tabs: slanted like pit boards ---------- */
 .tabs {
   display: flex;
-  gap: 4px;
-  margin: 14px 0 12px;
+  gap: 6px;
+  margin: 20px 4px 14px;
 }
 .tab {
   flex: 1;
-  padding: 9px 4px 7px;
+  padding: 8px 4px 6px;
   border: none;
-  border-top: 4px solid transparent;
-  background: rgba(255, 255, 255, 0.05);
-  color: rgba(255, 255, 255, 0.55);
-  font: 600 16px "Saira Condensed", sans-serif;
+  background: rgba(255, 255, 255, 0.07);
+  color: rgba(255, 255, 255, 0.6);
+  font: italic 600 16px "Saira Condensed", sans-serif;
   letter-spacing: 1.5px;
   text-transform: uppercase;
+  transform: skewX(-12deg);
 }
 .tab:hover {
   color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.12);
 }
 .tab.active {
-  border-top-color: #FF2E88;
   background: #FFFFFF;
   color: #0D0A1F;
+  box-shadow: inset 5px 0 0 #FF2E88, 4px 4px 0 #9B5CFF;
 }
 
 /* ---------- Panels ---------- */
@@ -97,7 +106,7 @@ h1 {
 .label {
   margin: 4px 0 8px;
   color: #00E5D4;
-  font: 600 15px "Saira Condensed", sans-serif;
+  font: italic 600 15px "Saira Condensed", sans-serif;
   letter-spacing: 1px;
   text-transform: uppercase;
 }
@@ -107,19 +116,32 @@ h1 {
   margin-top: 6px;
 }
 
-/* A settings row: label on the left, ‹ value › picker on the right */
+/* A settings row: label on the left, ‹ value › picker on the right, with a slanted pink stripe on the left edge */
 .setting {
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin-top: 6px;
-  padding: 10px 12px;
-  border-left: 3px solid transparent;
-  background: rgba(255, 255, 255, 0.05);
+  padding: 10px 12px 10px 22px;
+  background: rgba(255, 255, 255, 0.06);
+}
+/* The slanted stripe on the left of setting rows, tickets and stat rows: a thin bar tilted with skewX */
+.setting, .ticket, .stat-row {
+  position: relative;
+}
+.setting::before, .ticket::before, .stat-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 5px;
+  width: 5px;
+  background: #FF2E88;
+  transform: skewX(-10deg);
 }
 .setting-label {
-  color: rgba(255, 255, 255, 0.7);
-  font: 600 16px "Saira Condensed", sans-serif;
+  color: rgba(255, 255, 255, 0.75);
+  font: italic 600 16px "Saira Condensed", sans-serif;
   letter-spacing: 1.5px;
   text-transform: uppercase;
 }
@@ -128,9 +150,9 @@ h1 {
   align-items: center;
   gap: 4px;
 }
-.picker-value, .unit, #minutes {
+.picker-value, .unit, input[type="number"] {
   color: #FFFFFF;
-  font: 800 18px "Saira Condensed", sans-serif;
+  font: italic 800 18px "Saira Condensed", sans-serif;
   letter-spacing: 1px;
   text-transform: uppercase;
 }
@@ -144,14 +166,14 @@ h1 {
   padding: 0 0 4px;
   border: none;
   background: transparent;
-  color: #FF2E88;
+  color: #00E5D4;
   font: 700 26px/1 "Inter", system-ui, sans-serif;
 }
 .arrow:hover {
-  background: rgba(255, 46, 136, 0.15);
+  background: rgba(0, 229, 212, 0.15);
 }
-/* The minutes number sits inside the picker and can still be typed in */
-#minutes {
+/* The minutes numbers sit inside the picker and can still be typed in */
+input[type="number"] {
   width: 38px;
   padding: 0;
   border: none;
@@ -160,12 +182,12 @@ h1 {
   text-align: right;
   -moz-appearance: textfield;
 }
-#minutes::-webkit-inner-spin-button,
-#minutes::-webkit-outer-spin-button {
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
   -webkit-appearance: none;
   margin: 0;
 }
-#minutes:focus {
+input[type="number"]:focus {
   outline: none;
   border-bottom-color: #00E5D4;
 }
@@ -173,26 +195,30 @@ h1 {
 input[type="text"] {
   box-sizing: border-box;
   padding: 8px 10px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  border: none;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.25);
   border-radius: 0;
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(255, 255, 255, 0.06);
   color: #FFFFFF;
   font: 13px "Inter", system-ui, sans-serif;
 }
+input[type="text"]::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}
 input[type="text"]:focus {
   outline: none;
-  border-color: #00E5D4;
+  border-bottom-color: #00E5D4;
 }
 #new-carpark {
   flex: 1;
 }
 
-/* Red edge and hint for bad input */
+/* Pink edge and hint for bad input */
 .invalid {
   border-color: #FF2E88 !important;
-  border-left-color: #FF2E88 !important;
+  border-bottom-color: #FF2E88 !important;
 }
-#minutes.invalid {
+input[type="number"].invalid {
   border-bottom-color: #FF2E88;
 }
 .error {
@@ -205,35 +231,37 @@ input[type="text"]:focus {
 }
 
 .small-btn {
-  padding: 8px 14px;
-  border: 1px solid #FFFFFF;
+  padding: 7px 16px;
+  border: 2px solid #FFFFFF;
   background: transparent;
   color: #FFFFFF;
-  font: 600 15px "Saira Condensed", sans-serif;
+  font: italic 600 15px "Saira Condensed", sans-serif;
   letter-spacing: 1.5px;
   text-transform: uppercase;
+  transform: skewX(-10deg);
 }
 .small-btn:hover {
   background: #FFFFFF;
   color: #0D0A1F;
 }
 
-/* Big pink button with a hard black shadow that "presses" when clicked */
+/* Big slanted pink button with racing stripes and a hard teal shadow that "presses" when clicked */
 .start-btn {
-  width: calc(100% - 6px);
-  margin-top: 18px;
+  width: calc(100% - 12px);
+  margin: 20px 0 0 4px;
   padding: 12px;
   border: none;
-  background: #FF2E88;
+  background: linear-gradient(110deg, #FF2E88 0 74%, #FFFFFF 74% 77%, #FF2E88 77% 81%, #9B5CFF 81% 85%, #FF2E88 85%);
   color: #FFFFFF;
-  font: 800 26px "Saira Condensed", sans-serif;
+  font: italic 800 26px "Saira Condensed", sans-serif;
   letter-spacing: 2px;
-  text-shadow: 2px 2px 0 #000000;
-  box-shadow: 6px 6px 0 #000000;
+  text-shadow: 2px 2px 0 #0D0A1F;
+  transform: skewX(-10deg);
+  box-shadow: 6px 6px 0 #00E5D4;
 }
 .start-btn:active {
-  transform: translate(3px, 3px);
-  box-shadow: 3px 3px 0 #000000;
+  transform: skewX(-10deg) translate(3px, 3px);
+  box-shadow: 3px 3px 0 #00E5D4;
 }
 .start-btn:disabled {
   background: rgba(255, 255, 255, 0.12);
@@ -246,18 +274,19 @@ input[type="text"]:focus {
 /* ---------- Lap running ---------- */
 .lap-label {
   margin: 10px 0 0;
-  color: #FFFFFF;
-  font: 600 16px "Saira Condensed", sans-serif;
+  color: #00E5D4;
+  font: italic 600 16px "Saira Condensed", sans-serif;
   letter-spacing: 2px;
   text-align: center;
   text-transform: uppercase;
 }
+/* Big slanted numbers with pink and purple "motion" copies trailing behind */
 .countdown {
   margin: 0;
   color: #FFFFFF;
-  font: 800 96px/1.05 "Saira Condensed", sans-serif;
+  font: italic 800 96px/1.05 "Saira Condensed", sans-serif;
   text-align: center;
-  text-shadow: 5px 5px 0 #000000;
+  text-shadow: -5px 4px 0 #FF2E88, -10px 8px 0 #9B5CFF;
   font-variant-numeric: tabular-nums;
 }
 /* Progress bar: two rows of grey tread marks, with pink treads laid over them as the lap goes on */
@@ -275,6 +304,10 @@ input[type="text"]:focus {
     repeating-linear-gradient(90deg, #FF2E88 0 7px, transparent 7px 11px) top / 100% 9px no-repeat,
     repeating-linear-gradient(90deg, #FF2E88 0 7px, transparent 7px 11px) bottom / 100% 9px no-repeat;
 }
+#running .row {
+  gap: 10px;
+  padding: 0 4px;
+}
 #running .row .small-btn {
   flex: 1;
 }
@@ -287,19 +320,21 @@ input[type="text"]:focus {
 }
 
 .pit-banner {
-  margin-bottom: 10px;
+  margin: 0 4px 12px;
   padding: 10px;
-  background: #FF2E88;
+  background: linear-gradient(100deg, #9B5CFF, #FF2E88 70%);
   color: #FFFFFF;
-  font: 800 18px "Saira Condensed", sans-serif;
+  font: italic 800 18px "Saira Condensed", sans-serif;
   letter-spacing: 1.5px;
   text-align: center;
-  text-shadow: 2px 2px 0 #000000;
+  text-shadow: 2px 2px 0 #0D0A1F;
+  transform: skewX(-10deg);
+  box-shadow: 4px 4px 0 #00E5D4;
 }
 .page-status {
-  margin: 14px 0 0;
+  margin: 16px 0 0;
   color: rgba(255, 255, 255, 0.5);
-  font: 600 13px "Saira Condensed", sans-serif;
+  font: italic 600 13px "Saira Condensed", sans-serif;
   letter-spacing: 1.5px;
   text-align: center;
   text-transform: uppercase;
@@ -308,20 +343,21 @@ input[type="text"]:focus {
   display: none;
 }
 
-/* ---------- Car Parks: signs and parking tickets ---------- */
+/* ---------- Car Parks: slanted signs and parking tickets ---------- */
 .signs {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 12px;
+  gap: 8px;
+  margin: 0 4px 12px;
 }
 .sign {
-  padding: 5px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  padding: 4px 14px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
   background: transparent;
   color: #FFFFFF;
-  font: 800 16px "Saira Condensed", sans-serif;
+  font: italic 800 16px "Saira Condensed", sans-serif;
   letter-spacing: 1.5px;
+  transform: skewX(-12deg);
 }
 .sign:hover {
   border-color: #FFFFFF;
@@ -330,26 +366,29 @@ input[type="text"]:focus {
   border-color: #00E5D4;
   background: #00E5D4;
   color: #0D0A1F;
+  box-shadow: 3px 3px 0 #FF2E88;
 }
 .ticket {
   display: block;
   width: 100%;
   margin-bottom: 6px;
-  padding: 10px 12px;
+  padding: 10px 36px 10px 22px; /* room on the left for the stripe, on the right for the × button */
   border: none;
-  border-left: 3px solid #FF2E88;
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.06);
   color: #FFFFFF;
   text-align: left;
   font: 13px "Inter", system-ui, sans-serif;
 }
 .ticket:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.11);
+}
+.ticket:hover::before {
+  background: #00E5D4;
 }
 .spot {
   display: block;
   color: #FF2E88;
-  font: 800 13px "Saira Condensed", sans-serif;
+  font: italic 800 13px "Saira Condensed", sans-serif;
   letter-spacing: 1.5px;
 }
 .ticket-title {
@@ -367,10 +406,51 @@ input[type="text"]:focus {
 .ticket-note {
   color: #00E5D4;
 }
+/* The × sits in the ticket's top-right corner */
+.ticket-wrap {
+  position: relative;
+}
+.remove-btn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 2px 8px;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.55);
+  font: 700 16px/1 "Inter", system-ui, sans-serif;
+}
+.remove-btn:hover {
+  color: #FF2E88;
+}
+
+/* Add a link by hand, and Remove car park */
+.park-tools {
+  margin-top: 16px;
+}
+.park-tools input {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}
+.park-tools .small-btn {
+  margin: 10px 0 0 4px;
+}
+.remove-park-btn {
+  display: block;
+  width: calc(100% - 8px);
+  margin: 24px 0 0 4px !important;
+  border-color: #FF2E88;
+  color: #FF2E88;
+}
+.remove-park-btn:hover {
+  background: #FF2E88;
+  color: #FFFFFF;
+}
 .empty {
   margin: 28px 0;
   color: rgba(255, 255, 255, 0.5);
-  font: 600 15px "Saira Condensed", sans-serif;
+  font: italic 600 15px "Saira Condensed", sans-serif;
   letter-spacing: 1.5px;
   text-align: center;
   text-transform: uppercase;
@@ -378,30 +458,36 @@ input[type="text"]:focus {
 
 /* ---------- Stats ---------- */
 .totals {
-  margin: 0 0 12px;
+  margin: 0 4px 14px;
   padding: 12px;
-  background: rgba(255, 255, 255, 0.05);
-  color: #FFFFFF;
-  font: 800 20px "Saira Condensed", sans-serif;
+  background: #FFFFFF;
+  color: #0D0A1F;
+  font: italic 800 20px "Saira Condensed", sans-serif;
   letter-spacing: 1.5px;
   text-align: center;
   text-transform: uppercase;
+  transform: skewX(-10deg);
+  box-shadow: inset 6px 0 0 #FF2E88, 5px 5px 0 #9B5CFF;
 }
 .stat-row {
   margin-bottom: 6px;
-  padding: 10px 12px;
-  background: rgba(255, 255, 255, 0.05);
+  padding: 10px 12px 10px 22px;
+  background: rgba(255, 255, 255, 0.06);
+}
+.stat-row::before {
+  background: #9B5CFF;
 }
 .stat-name {
-  font: 600 16px "Saira Condensed", sans-serif;
+  font: italic 600 16px "Saira Condensed", sans-serif;
   letter-spacing: 1.5px;
   text-transform: uppercase;
 }
+/* A purple-to-pink bar with a slanted front end, like a speed streak */
 .stat-bar {
   height: 9px;
   margin: 6px 0;
-  /* one row of pink tread marks */
-  background: repeating-linear-gradient(90deg, #FF2E88 0 7px, transparent 7px 11px);
+  background: linear-gradient(90deg, #9B5CFF, #FF2E88);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
 }
 .stat-detail {
   color: rgba(255, 255, 255, 0.55);

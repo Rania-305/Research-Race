@@ -7,14 +7,14 @@
 </head>
 <body>
   <header class="header">
-    <!-- Our own top-down race car, the same drawing that drives across the page -->
+    <!-- Our own top-down race car (white with a pink stripe, to match the toolbar icon) -->
     <svg class="logo-car" viewBox="0 0 160 72" aria-hidden="true">
       <rect x="22" y="4" width="26" height="10" rx="3" fill="#0D0A1F" stroke="#FFFFFF" stroke-width="3"/>
       <rect x="22" y="58" width="26" height="10" rx="3" fill="#0D0A1F" stroke="#FFFFFF" stroke-width="3"/>
       <rect x="104" y="4" width="22" height="10" rx="3" fill="#0D0A1F" stroke="#FFFFFF" stroke-width="3"/>
       <rect x="104" y="58" width="22" height="10" rx="3" fill="#0D0A1F" stroke="#FFFFFF" stroke-width="3"/>
-      <path d="M14 12 H100 C120 12 136 18 150 26 Q158 30 158 36 Q158 42 150 46 C136 54 120 60 100 60 H14 Q8 60 8 54 V18 Q8 12 14 12 Z" fill="#FF2E88"/>
-      <rect x="12" y="32" width="136" height="8" fill="#FFFFFF"/>
+      <path d="M14 12 H100 C120 12 136 18 150 26 Q158 30 158 36 Q158 42 150 46 C136 54 120 60 100 60 H14 Q8 60 8 54 V18 Q8 12 14 12 Z" fill="#FFFFFF"/>
+      <rect x="12" y="32" width="136" height="8" fill="#FF2E88"/>
       <path d="M74 21 H94 Q110 23 112 36 Q110 49 94 51 H74 Q68 36 74 21 Z" fill="#0D0A1F"/>
       <rect x="146" y="27" width="7" height="4" fill="#00E5D4"/>
       <rect x="146" y="41" width="7" height="4" fill="#00E5D4"/>
@@ -59,6 +59,17 @@
       </div>
       <p id="minutes-error" class="error"></p>
 
+      <div class="setting">
+        <label class="setting-label" for="break-minutes">Pit stop length</label>
+        <div class="picker">
+          <button id="break-down" class="arrow" aria-label="1 minute less">&lsaquo;</button>
+          <input id="break-minutes" type="number" min="1" max="30">
+          <span class="unit">MIN</span>
+          <button id="break-up" class="arrow" aria-label="1 minute more">&rsaquo;</button>
+        </div>
+      </div>
+      <p id="break-error" class="error"></p>
+
       <button id="start" class="start-btn">START YOUR ENGINE</button>
       <p id="start-error" class="error"></p>
     </div>
@@ -81,6 +92,18 @@
   <section id="parks" class="panel" hidden>
     <div id="signs" class="signs"></div>
     <div id="tickets"></div>
+
+    <div id="park-tools" class="park-tools">
+      <p class="label">Park a link by hand</p>
+      <input id="manual-url" type="text" placeholder="Link, e.g. https://example.com/article">
+      <input id="manual-title" type="text" placeholder="Title (optional)">
+      <input id="manual-note" type="text" placeholder="Valet note (optional): why is it useful?">
+      <button id="manual-add" class="small-btn">Park it</button>
+      <p id="manual-error" class="error"></p>
+
+      <button id="remove-carpark" class="small-btn remove-park-btn"></button>
+      <p id="remove-error" class="error"></p>
+    </div>
   </section>
 
   <!-- Stats tab -->

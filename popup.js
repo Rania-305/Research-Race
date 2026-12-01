@@ -24,7 +24,8 @@ async function loadState() {
     currentLap: null,
     pitStop: null,
     lastCarPark: '',
-    lastMinutes: 30
+    lastMinutes: 30,
+    lastBreakMinutes: 5
   });
 }
 
@@ -109,6 +110,14 @@ function stepMinutes(direction) {
   showError(box, 'minutes-error', '');
 }
 
+// Moves the pit stop length one minute down (-1) or up (+1), kept between 1 and 30.
+function stepBreak(direction) {
+  const box = $('break-minutes');
+  const now = Number(box.value) || 5;
+  box.value = Math.min(30, Math.max(1, Math.round(now) + direction));
+  showError(box, 'break-error', '');
+}
+
 // Adds a new car park after checking the name isn't blank or already used.
 async function addCarPark() {
   const input = $('new-carpark');
@@ -133,7 +142,10 @@ async function startLap() {
   const minutesOk = Number.isInteger(minutes) && minutes >= 1 && minutes <= 120;
   showError($('carpark-row'), 'start-error', carPark ? '' : 'Pick a car park first.');
   showError($('minutes'), 'minutes-error', minutesOk ? '' : 'Pick 1–120 minutes.');
-  if (!carPark || !minutesOk) return;
+  const breakMinutes = Number($('break-minutes').value);
+  const breakOk = Number.isInteger(breakMinutes) && breakMinutes >= 1 && breakMinutes <= 30;
+  showError($('break-minutes'), 'break-error', breakOk ? '' : 'Pick 1–30 minutes.');
+  if (!carPark || !minutesOk || !breakOk) return;
 
   const now = Date.now();
   const currentLap = {
@@ -143,7 +155,7 @@ async function startLap() {
     startedAt: now,
     endsAt: now + minutes * 60000
   };
-  await chrome.storage.local.set({ currentLap, pitStop: null, lastCarPark: carPark, lastMinutes: minutes });
+  await chrome.storage.local.set({ currentLap, pitStop: null, lastCarPark: carPark, lastMinutes: minutes, lastBreakMinutes: breakMinutes });
   await chrome.alarms.create('rr-lap-end', { when: currentLap.endsAt });
   await chrome.alarms.create('rr-tick', { when: now + 60000, periodInMinutes: 1 });
 }
@@ -217,6 +229,13 @@ function renderCarParks() {
     signs.appendChild(sign);
   });
 
+  // The add-a-link form and Remove button only make sense once a car park exists.
+  $('park-tools').hidden = !selectedPark;
+  const removeBtn = $('remove-carpark');
+  delete removeBtn.dataset.armed; // forget a half-done "are you sure?" when the view redraws
+  removeBtn.textContent = 'Remove ' + selectedPark;
+  showError(removeBtn, 'remove-error', '');
+
   const tickets = $('tickets');
   tickets.replaceChildren();
   const parked = state.articles.filter((a) => a.carPark === selectedPark);
@@ -234,8 +253,84 @@ function renderCarParks() {
     );
     if (a.note) ticket.appendChild(makeEl('span', 'ticket-note', 'Valet note: ' + a.note));
     ticket.addEventListener('click', () => chrome.tabs.create({ url: a.url }));
-    tickets.appendChild(ticket);
+
+    const remove = makeEl('button', 'remove-btn', '×');
+    remove.title = 'Remove this article';
+    remove.addEventListener('click', () => removeArticle(a.id));
+
+    const wrap = makeEl('div', 'ticket-wrap');
+    wrap.append(ticket, remove);
+    tickets.appendChild(wrap);
   });
+}
+
+// Deletes one parked article. The Car Parks tab redraws itself when storage changes.
+async function removeArticle(articleId) {
+  await chrome.storage.local.set({ articles: state.articles.filter((a) => a.id !== articleId) });
+}
+
+// Deletes the chosen car park and all its articles. The first click asks "are you sure", the second deletes.
+async function removeCarPark() {
+  const button = $('remove-carpark');
+  const name = selectedPark;
+  if (state.currentLap && state.currentLap.carPark === name) {
+    showError(button, 'remove-error', `Stop the lap for ${name} first.`);
+    return;
+  }
+  if (!button.dataset.armed) {
+    const count = state.articles.filter((a) => a.carPark === name).length;
+    button.dataset.armed = 'yes';
+    button.textContent = `Sure? Remove ${name} and its ${count} ${count === 1 ? 'article' : 'articles'}`;
+    return;
+  }
+  await chrome.storage.local.set({
+    carParks: state.carParks.filter((p) => p !== name),
+    articles: state.articles.filter((a) => a.carPark !== name)
+  });
+}
+
+// Saves a link she pastes in as a parking ticket in the car park she's looking at.
+async function addManualArticle() {
+  const urlBox = $('manual-url');
+  let link = null;
+  try {
+    link = new URL(urlBox.value.trim());
+  } catch (e) {
+    link = null; // not a link at all
+  }
+  const linkOk = link && (link.protocol === 'https:' || link.protocol === 'http:');
+  showError(urlBox, 'manual-error', linkOk ? '' : 'Paste a full link that starts with https://');
+  if (!linkOk) return;
+
+  // Same address format as the Park button, so the duplicate check works across both.
+  const url = link.origin + link.pathname + link.search;
+  const taken = state.articles.find((a) => a.url === url);
+  if (taken) {
+    showError(urlBox, 'manual-error', `Spot's taken: already in ${taken.carPark}, spot ${taken.spot}`);
+    return;
+  }
+
+  const lap = state.currentLap;
+  const carPark = selectedPark;
+  const inPark = state.articles.filter((a) => a.carPark === carPark);
+  const article = {
+    id: 'art-' + Date.now(),
+    url,
+    title: $('manual-title').value.trim() || url,
+    authors: '',
+    date: '',
+    doi: '',
+    source: link.hostname,
+    carPark,
+    lapId: lap && lap.carPark === carPark ? lap.id : null, // only joins the lap if it's for this car park
+    spot: Math.max(0, ...inPark.map((a) => a.spot)) + 1,
+    note: $('manual-note').value.trim(),
+    savedAt: Date.now()
+  };
+  urlBox.value = '';
+  $('manual-title').value = '';
+  $('manual-note').value = '';
+  await chrome.storage.local.set({ articles: [...state.articles, article] });
 }
 
 // ---------- Stats tab ----------
@@ -298,14 +393,19 @@ async function init() {
   $('park-next').addEventListener('click', () => stepCarPark(1));
   $('min-down').addEventListener('click', () => stepMinutes(-1));
   $('min-up').addEventListener('click', () => stepMinutes(1));
+  $('break-down').addEventListener('click', () => stepBreak(-1));
+  $('break-up').addEventListener('click', () => stepBreak(1));
   $('add-carpark').addEventListener('click', addCarPark);
   $('start').addEventListener('click', startLap);
   $('pause').addEventListener('click', togglePause);
   $('stop').addEventListener('click', stopLap);
+  $('manual-add').addEventListener('click', addManualArticle);
+  $('remove-carpark').addEventListener('click', removeCarPark);
   chrome.storage.onChanged.addListener(render);
 
   await render();
   $('minutes').value = state.lastMinutes;
+  $('break-minutes').value = state.lastBreakMinutes;
   checkActiveTab();
 }
 

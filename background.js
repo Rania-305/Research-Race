@@ -12,6 +12,21 @@ chrome.storage.onChanged.addListener(() => {
   updateBadge();
 });
 
+// When the extension is installed, reloaded or updated, the research tabs that are already open lose
+// their content script (Chrome cuts it off). Put a fresh one in each, so the car still drives there.
+chrome.runtime.onInstalled.addListener(async () => {
+  const matches = chrome.runtime.getManifest().content_scripts[0].matches;
+  const tabs = await chrome.tabs.query({ url: matches });
+  for (const tab of tabs) {
+    try {
+      await chrome.scripting.insertCSS({ target: { tabId: tab.id }, files: ['content.css'] });
+      await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['content.js'] });
+    } catch (e) {
+      // Some tabs can't be changed (for example, a page that failed to load). Skip them.
+    }
+  }
+});
+
 // When Chrome starts, put the badge back from the saved data.
 chrome.runtime.onStartup.addListener(() => {
   updateBadge();

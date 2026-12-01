@@ -4,7 +4,7 @@
 
 Research Race is a Chrome extension for my friend **Kashaf Iftikhar**, who researches for her STR and MAC classes. She researches for hours without a break, finds good articles and later can't find them or remember which class they were for, and has no sense of how much research she's actually done.
 
-**Live page:** [TODO: paste your GitHub Pages link here]
+**Live page:** https://rania-305.github.io/Research-Race/
 
 ## What it does
 
@@ -72,16 +72,16 @@ There are no `host_permissions`. The extension doesn't call any outside service.
 
 | State | What I did | What I should see | What happened |
 |---|---|---|---|
-| Empty | Installed it fresh and opened the popup on JSTOR. Checked all three tabs and the page | Timer: "Make your first car park," START YOUR ENGINE greyed out. Car Parks: "No cars parked yet." Stats: "No laps yet this week." Park button on the page | Passed: I saw what the "What I should see" column describes |
-| Lap running | Started a 1-minute lap for STR and closed the popup | The icon keeps counting down | Passed: I saw what the "What I should see" column describes |
-| Parking with the page button | During the lap, clicked 🅿 on a ScienceDirect article | A small car slides in, the button says "Parked in STR," and the article shows up in STR with the right title | Passed: I saw what the "What I should see" column describes |
-| Parking with no lap running | With no lap running, clicked 🅿 and chose MAC | A short list of car parks opens, and the article shows up in MAC | Passed: I saw what the "What I should see" column describes |
-| Pit stop with lap recap | Let the 1-minute lap run out on a JSTOR article | The car drives across, then PIT STOP with 5:00 and "Lap done: 1 min, 1 article parked in STR," with its title | Passed: I saw what the "What I should see" column describes |
-| Ending a break early | Clicked End break early once, then Yes, skip | After one click the break stays. After Yes, skip the page comes back | Passed: I saw what the "What I should see" column describes |
-| Weekly stats | Ran 2 laps for STR and 1 for MAC | Stats shows 3 laps, the right minutes and the right article counts | Passed: I saw what the "What I should see" column describes |
-| Timer ends on another site | Let the timer end on example.com, then clicked the icon | A notification and a PIT badge. The car drives and the recap shows | Passed: I saw what the "What I should see" column describes |
-| A page where it can't run | Opened the popup on chrome://extensions | No Park button. Timer and stats still work, saving says "Can't park here" | Passed: I saw what the "What I should see" column describes |
-| Invalid input | Tried blank, 0 and 121 minutes; a blank and a repeated car park name; starting with no car park; parking the same article twice | "Pick 1–120 minutes." A hint for the car park name. "Pick a car park first." "Spot's taken: already in STR, spot 3" | Passed: I saw what the "What I should see" column describes |
+| Empty | Installed it fresh and opened the popup on JSTOR. Checked all three tabs and the page | Timer: "Make your first car park," START YOUR ENGINE greyed out. Car Parks: "No cars parked yet." Stats: "No laps yet this week." Park button on the page | Passed: the Timer tab said "Make your first car park" with START YOUR ENGINE greyed out, Car Parks said "No cars parked yet," Stats said "No laps yet this week," and the 🅿 Park button was on the page |
+| Lap running | Started a 1-minute lap for STR and closed the popup | The icon keeps counting down | Passed: after the popup closed, the icon badge showed 1 (minutes left), and the lap ended on time |
+| Parking with the page button | During the lap, clicked 🅿 on a ScienceDirect article | A small car slides in, the button says "Parked in STR," and the article shows up in STR with the right title | Passed: the small car slid in, the button changed to "🅿 Parked in STR," and the article showed up in STR as spot 1 with its title |
+| Parking with no lap running | With no lap running, clicked 🅿 and chose MAC | A short list of car parks opens, and the article shows up in MAC | Passed: a list with STR and MAC opened. I chose MAC and saw "Parked in MAC, spot 1," and the article showed up in MAC |
+| Pit stop with lap recap | Let the 1-minute lap run out on a JSTOR article | The car drives across, then PIT STOP with 5:00 and "Lap done: 1 min, 1 article parked in STR," with its title | Passed: the car and tire tracks drove across, then PIT STOP showed "Lap 1 done: 1 min, 1 article parked in STR" with the article's title. The timer read 4:56 when the screen appeared, because the 5-minute break starts before the car's drive of about 4 seconds |
+| Ending a break early | Clicked End break early once, then Yes, skip | After one click the break stays. After Yes, skip the page comes back | Passed: after one click, the break stayed and showed "Are you sure?" with Yes, skip. After Yes, skip, the pit stop screen was gone |
+| Weekly stats | Ran 2 laps for STR and 1 for MAC | Stats shows 3 laps, the right minutes and the right article counts | Passed: Stats showed "3 laps · 3 focus min," STR "2 laps · 2 min · 1 articles," and MAC "1 laps · 1 min · 1 articles" |
+| Timer ends on another site | Let the timer end on example.com, then clicked the icon | A notification and a PIT badge. The car drives and the recap shows | Partly checked: the notification and the PIT badge appeared. The car and recap on example.com still need a manual check. They only run after a real click on the toolbar icon, and the automated test couldn't make that click |
+| A page where it can't run | Opened the popup on chrome://extensions | No Park button. Timer and stats still work, saving says "Can't park here" | Passed: no Park button on chrome://extensions. The popup said "Can't park here," a lap started and stopped, and Stats still showed |
+| Invalid input | Tried blank, 0 and 121 minutes; a blank and a repeated car park name; starting with no car park; parking the same article twice | "Pick 1–120 minutes." A hint for the car park name. "Pick a car park first." "Spot's taken: already in STR, spot 3" | Mostly passed: blank, 0 and 121 all showed "Pick 1–120 minutes." Blank and repeated car park names showed hints. Parking the same article twice showed "Spot's taken: already in STR, spot 1." "Pick a car park first." never shows, because START YOUR ENGINE is greyed out until a car park exists |
 
 Crossref and DeepSeek were "if I have time" features in `PROPOSAL.md` and weren't built, so their tests don't apply.
 
@@ -90,7 +90,7 @@ Crossref and DeepSeek were "if I have time" features in `PROPOSAL.md` and weren'
 **Who tried it:** Kashaf Iftikhar, on 11/29/26
 
 **What she tried:**
-- Kashaf tried to use the tool as intended. She started a 20 minute "lap" with the browser extension and went throug some infor
+- Kashaf tried to use the tool as intended. She started a 20 minute "lap" with the browser extension and went through some articles with it, parking them as she went along
 
 **Where she got stuck:**
 - She got stuck with trying to remove articles from the car parks and also with removing car parks themselves. She also got stuck with not being able to add links to articles that were not included in the content.js.

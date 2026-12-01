@@ -62,7 +62,7 @@ The popup has its own 1-second timer while it's open, and works out the time lef
 
 **Key lines:**
 - `const taken = articles.find((a) => a.url === info.url || (info.doi && a.doi === info.doi));` — remove it and the same article can be parked twice.
-- `spot: articles.filter((a) => a.carPark === carPark).length + 1` — the spot number is "how many are already in this car park, plus one."
+- `spot: Math.max(0, ...articles.filter(...).map((a) => a.spot)) + 1` — the spot number is "the highest spot in this car park, plus one." (It used to be "how many, plus one," but once articles can be removed that could give two articles the same spot.)
 - `lapId` saved on each article — without it the lap recap can't tell which articles came from this lap.
 
 **Professor might ask:** *What if the page has no hidden article info?*
@@ -157,10 +157,10 @@ The popup's countdown is only a display; it closes when the popup closes. The re
 
 ## 11. Car and tire tracks (`content.js` → `CAR_SVG`, `driveCar`; `content.css` → `#rr-car`, `#rr-tracks`)
 
-**What it does:** The race car is drawn from above. As it drives across the page it leaves two dark tire tracks behind its rear wheels, and the tracks fade out before the pit stop screen opens. The same drawing is the small car that slides in when she parks an article.
+**What it does:** The race car is drawn from the side. As it drives across the page it leaves a dark skid line on the ground behind its rear wheel, and the line fades out before the pit stop screen opens. The same drawing is the small car that slides in when she parks an article.
 
 **Key lines:**
-- `width: calc(100vw + 220px)` on `#rr-tracks`: the track strip is exactly as long as the car's trip (`translateX(-220px)` to `100vw`). Change one number without the other and the tracks run ahead of the car or lag behind it.
+- `width: calc(100vw + 920px)` on `#rr-tracks`: the track strip is exactly as long as the car's trip (`translateX(-920px)` to `100vw`). The car is 900px wide, so it starts fully off-screen. Change one number without the other and the tracks run ahead of the car or lag behind it.
 - `rr-tracks-draw 2.2s ease-in` uses the same length and easing as `rr-drive 2.2s ease-in`. Change either one alone and the tracks stop lining up with the wheels.
 - `if (event.animationName !== 'rr-tracks-fade') return;`: the strip fires `animationend` twice, once when the drawing finishes and once when the fade finishes. Remove this line and the pit stop opens before the tracks have faded.
 
@@ -180,3 +180,101 @@ The whole strip of tread marks exists from the start, but `clip-path: inset(0 10
 
 **Professor might ask:** *Can she still type a bad number of minutes?*
 Yes, the number in the middle of ‹ 30 MIN › is still a text box she can type in. `startLap` still checks it is a whole number from 1 to 120, and turns it red with "Pick 1–120 minutes." if not.
+
+---
+
+## 13. Remove articles and car parks (`popup.js` → `removeArticle`, `removeCarPark`)
+
+**What it does:** Added after Kashaf's test. Each parking ticket has a **×** that removes that article. Under the tickets, **Remove STR** deletes the car park and all its articles. The first click asks "Sure? Remove STR and its 4 articles", and the second click deletes. You can't remove the car park a lap is running for.
+
+**Key lines:**
+- `articles: state.articles.filter((a) => a.id !== articleId)` — keeps every article except the one clicked. Change `!==` to `===` and it would keep *only* that article and delete the rest.
+- `if (!button.dataset.armed) { ... return; }` — the first click only changes the button's text and remembers it with `data-armed`. Remove this and one click deletes a whole car park.
+- `if (state.currentLap && state.currentLap.carPark === name)` — without this, she could delete STR mid-lap, and the Park button would keep saving into a car park that no longer exists.
+
+**Professor might ask:** *What happens to a removed car park's laps in Stats?*
+The laps stay saved, so they still count toward the week's total laps and minutes at the top. The car park just no longer gets its own bar, because the bars are made from the `carParks` list.
+
+---
+
+## 14. Park a link by hand (`popup.js` → `addManualArticle`)
+
+**What it does:** Also added after Kashaf's test. In the Car Parks tab she can paste a link (plus an optional title and valet note) from a site that isn't in `matches`, and it's saved as a parking ticket in the car park she's looking at. If a lap is running for that car park, it counts in that lap's recap.
+
+**Key lines:**
+- `link = new URL(urlBox.value.trim())` inside `try/catch` — `new URL` throws on anything that isn't a real link, so the catch is what turns "hello" into the red "Paste a full link…" hint.
+- `const url = link.origin + link.pathname + link.search` — the same format `content.js` saves, so the "Spot's taken" check catches an article whether it was parked with the button or by hand.
+- `lapId: lap && lap.carPark === carPark ? lap.id : null` — it only joins the running lap if the lap is for this car park. Without the car park check, a MAC link could show up in an STR lap recap.
+
+**Professor might ask:** *Why not just add more sites to `matches` instead?*
+Every site in `matches` lets the content script read that whole site. Pasting a link saves the article without giving the extension access to a new site, and it doesn't need a new permission.
+
+---
+
+## 15. Racing-poster look and new icon (`popup.css`, `popup.html` header car, `icons/`)
+
+**What it does:** Restyled after the popup looked "too AI." It's styled like a retro racing poster now: a purple-to-pink header band with speed lines and teal/pink racing stripes under it, slanted tabs and buttons, italic headings, and a countdown with pink and purple "motion" copies behind it. The toolbar icon is a white race car with a pink stripe driving up a purple-to-pink track. Colors are still only the five from `AGENTS.md`.
+
+**Key lines:**
+- `transform: skewX(-12deg)` on `.tab` (and `-10deg` on buttons and signs): this slants the whole box *and* its text, which is what gives the "moving fast" look. Remove it and everything goes back to plain rectangles. On `.start-btn:active` the skew has to be repeated (`skewX(-10deg) translate(3px, 3px)`), because a new `transform` replaces the old one. Without it the button would snap straight when clicked.
+- `.setting::before, .ticket::before, .stat-row::before { ... transform: skewX(-10deg); }`: the slanted color stripe on the left of each row is a separate 5px bar drawn by CSS, not an image. It needs `position: relative` on the row. Without that, every stripe would stick to the side of the whole popup instead of its own row.
+- `text-shadow: -5px 4px 0 #FF2E88, -10px 8px 0 #9B5CFF` on `.countdown`: two hard copies of the numbers shifted left and down, like a speed blur. Positive numbers would push the trail to the right, so it would look like the timer is moving backwards.
+
+**Professor might ask:** *Why does the header car look different from the car that drives across the page?*
+Only its colors changed. It's the same drawing, but on a pink band a pink car disappears, so in `popup.html` the body is white with a pink stripe, matching the new icon. The car on the page (in `content.js`) wasn't changed.
+
+---
+
+## 16. Pit stop screen restyle (`content.css` → `#rr-pit` section)
+
+**What it does:** The pit stop screen now matches the popup: teal and pink racing stripes along the top, purple speed lines, "PIT STOP" on a slanted purple-to-pink board, a big italic countdown with a pink and purple trail, articles as rows with a slanted pink stripe, and a slanted outline button. Only CSS changed; `content.js` builds the same elements as before.
+
+**Key lines:**
+- `font: italic 64px Impact, "Arial Narrow", sans-serif`: the popup's Saira Condensed lives inside the extension, and other websites can't load extension files unless `manifest.json` lists them as `web_accessible_resources`. So the pit stop uses Impact, which is already on the computer. Point it at "Saira Condensed" and the site would quietly fall back to a plain font.
+- `all: initial;` at the start of every rule, including `.rr-item::before`: it wipes out anything the website's own CSS sets on `h1`, `li` or `button`. Remove it and, for example, a site that styles every `li::before` as a bullet could draw its bullets on top of our stripe.
+- `border-top: 8px solid #00E5D4; box-shadow: inset 0 8px 0 #FF2E88;`: the inset shadow is drawn *inside* the border, so you get teal on top and pink just under it. Remove `inset` and the pink stripe would be drawn outside the screen, where nobody sees it.
+
+**Professor might ask:** *Why not just copy `popup.css` into the page?*
+`popup.css` styles plain names like `.tab` and `h1`, which would also change the website's own tabs and headings. Everything on the page has to start with `rr-` and sit inside `#rr-pit`, so our styles can't leak into the site.
+
+---
+
+## 17. Pit stop length (`popup.html` → `#break-minutes`, `popup.js` → `stepBreak`, `startLap`; `content.js` → `checkPitStop`)
+
+**What it does:** Under "Lap length" there's now a "Pit stop length" picker (1–30 minutes, starts at 5). When she starts a lap, her choice is saved as `lastBreakMinutes`, and the pit stop screen counts down that many minutes instead of a fixed 5.
+
+**Key lines:**
+- `lastBreakMinutes: breakMinutes` in the `chrome.storage.local.set` inside `startLap`: this is the only place the choice gets saved. Remove it and the picker would show but every break would stay at the default 5 minutes.
+- `pitStop.breakEndsAt = Date.now() + lastBreakMinutes * 60000;` in `checkPitStop`: turns the minutes into an end time. Drop the `* 60000` and the break would last a few milliseconds, so the screen would vanish as soon as it appeared.
+- `chrome.storage.local.get({ pitStop: null, lastBreakMinutes: 5 })`: passing an object gives defaults. Pass just a list of names instead and someone who never touched the picker would get `undefined`, so the end time would be `NaN` and the countdown would break.
+
+**Professor might ask:** *If she changes the pit stop length while a lap is running, does that lap's break change?*
+She can't: the setup (with both pickers) is hidden while a lap runs. The value is saved only when she presses START, so the break always matches what she picked for that lap.
+
+---
+
+## 18. Pit stop mini-game: Dodge the cones (`content.js` → `openGame`, `startGame`, `endGame`, `stopGame`, `drawRoad`, `drawCone`, `drawTopCar`; `content.css` → mini-game section)
+
+**What it does:** Under the lap recap there's a **Play a mini-game** button. It opens a small neon road with 3 lanes: pink cones fall down, and she uses ← → to move the car between lanes. Each cone that gets past is a point, and the cones speed up as the score rises. Hitting a cone ends the round, saves a new best score as `bestDodge` in `chrome.storage.local`, and shows **Play again**. The break countdown keeps running the whole time, and the game stops when the break ends.
+
+**Key lines:**
+- `const crashed = cones.some((c) => c.lane === lane && c.y + 28 > carY && c.y < carY + 44);`: this is the crash check. A cone hits the car only if it's in the same lane and the two boxes overlap top-to-bottom (28 is the cone's height, 44 the car's). Drop `c.lane === lane` and she'd crash into cones in every lane, so she could never dodge.
+- `gameFrame = requestAnimationFrame(tick);`: runs `tick` again before the next screen refresh, about 60 times a second. That's the game loop. Remove it at the end of `tick` and the game draws one frame and freezes. (It's in the content script, not the background, so the rule against timers in the background doesn't apply. Chrome also pauses it when the tab is hidden.)
+- `stopGame();` in `hidePitStop`: when the break ends or she skips it, this cancels the loop and removes the arrow-key listener. Without it the arrow keys would stop scrolling the article after the break, because `preventDefault` would still be swallowing them.
+
+**Professor might ask:** *Why are the speed and score based on frames instead of seconds?*
+It keeps the code simple: each frame moves every cone `speed` pixels. On a 120 Hz screen the game runs twice as fast as on a 60 Hz one. To fix that, each move would be multiplied by the time since the last frame.
+
+---
+
+## 18. Car drives on open tabs after a reload (`background.js` → `onInstalled`; `content.js` → `addParkButton`)
+
+**What it does:** When the extension is reloaded or updated, Chrome cuts off the `content.js` already running in open tabs, so those tabs stopped noticing when a lap ended. The car only drove after clicking the icon. Now the background script puts a fresh `content.js` into every open research tab right after a reload, so the car drives on its own again.
+
+**Key lines:**
+- `chrome.runtime.onInstalled.addListener(...)`: runs once each time the extension is installed, reloaded or updated, which is exactly when the old scripts get cut off. Use `onStartup` instead and it would only run when Chrome opens, when every tab already gets a fresh script anyway.
+- `chrome.tabs.query({ url: matches })` with `matches` from `chrome.runtime.getManifest()`: finds only the open tabs on our research sites, using the same list as `manifest.json`, so there's one list to keep up to date. Drop the `url` filter and it would try every tab, including sites we aren't allowed to change.
+- `if (oldButton) oldButton.remove();` in `addParkButton`: the cut-off script's Park button stays on the page but no longer works. Without this line the tab would show two Park buttons, and one of them would do nothing.
+
+**Professor might ask:** *Why is the extension allowed to put scripts into those tabs without her clicking the icon?*
+Sites listed in `content_scripts.matches` already give the extension access to those pages. `activeTab` is only needed for sites that *aren't* in the list, which is why those still need her to click the icon.

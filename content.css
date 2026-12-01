@@ -104,7 +104,7 @@
   to   { transform: translateX(0); }
 }
 
-/* ---------- Race car driving across the page (seen from above) ---------- */
+/* ---------- Race car driving across the page (seen from the side) ---------- */
 #rr-car {
   all: initial;
   position: fixed;
@@ -112,34 +112,34 @@
   left: 0;
   z-index: 2147483647;
   display: block;
-  width: 200px;
-  height: 90px;
+  width: 900px;
+  height: 375px;
   pointer-events: none;
   animation: rr-drive 2.2s ease-in forwards;
 }
 #rr-car svg {
   display: block;
-  width: 200px;
-  height: 90px;
+  width: 900px;
+  height: 375px;
 }
 @keyframes rr-drive {
-  from { transform: translateX(-220px); }
+  from { transform: translateX(-920px); }
   to   { transform: translateX(100vw); }
 }
 
-/* ---------- Tire tracks left behind the car ----------
-   The strip starts 44px right of where the car starts (under the rear wheels) and is
-   exactly as wide as the car's trip (100vw + 220px), so uncovering it from left to right
-   with the same 2.2s ease-in keeps its edge right under the rear wheels. */
+/* ---------- Skid line left behind the car ----------
+   The strip starts 195px right of where the car starts (under the rear wheel) and is
+   exactly as wide as the car's trip (100vw + 920px), so uncovering it from left to right
+   with the same 2.2s ease-in keeps its edge right under the rear wheel. */
 #rr-tracks {
   all: initial;
   position: fixed;
   top: 40%;
-  left: -176px;
+  left: -725px;
   z-index: 2147483647;
   display: block;
-  width: calc(100vw + 220px);
-  height: 90px;
+  width: calc(100vw + 920px);
+  height: 375px;
   pointer-events: none;
   -webkit-mask-image: linear-gradient(to right, transparent, #000 45%);
   mask-image: linear-gradient(to right, transparent, #000 45%);
@@ -153,12 +153,11 @@
   left: 0;
   right: 0;
   display: block;
-  height: 11px;
-  /* tread marks: short dark bars with gaps */
-  background: repeating-linear-gradient(90deg, rgba(13, 10, 31, 0.55) 0 7px, transparent 7px 11px);
+  top: 335px; /* on the ground, right under the wheels */
+  height: 20px;
+  /* skid marks: short dark bars with gaps */
+  background: repeating-linear-gradient(90deg, rgba(13, 10, 31, 0.55) 0 20px, transparent 20px 32px);
 }
-#rr-tracks .rr-track-top    { top: 6px; }
-#rr-tracks .rr-track-bottom { top: 73px; }
 @keyframes rr-tracks-draw {
   from { clip-path: inset(0 100% 0 0); }
   to   { clip-path: inset(0 0 0 0); }
@@ -167,7 +166,8 @@
   to { opacity: 0; }
 }
 
-/* ---------- PIT STOP screen ---------- */
+/* ---------- PIT STOP screen: same racing-poster look as the popup ----------
+   The popup's fonts can't load on other sites, so headings use Impact in italic instead. */
 #rr-pit {
   all: initial;
   position: fixed;
@@ -179,74 +179,147 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: safe center; /* "safe": if the game makes the screen too tall, scroll instead of cutting off the top */
+  box-sizing: border-box;
   padding: 24px;
+  /* teal and pink racing stripes along the top, faint purple speed lines on Midnight */
+  border-top: 8px solid #00E5D4;
+  box-shadow: inset 0 8px 0 #FF2E88;
   background:
-    linear-gradient(to top, rgba(155, 92, 255, 0.25), transparent 45%),
+    repeating-linear-gradient(160deg, transparent 0 46px, rgba(155, 92, 255, 0.10) 46px 48px),
     #0D0A1F;
   color: #FFFFFF;
-  font: 16px "Segoe UI", system-ui, Arial, sans-serif;
+  font: 16px system-ui, "Segoe UI", Arial, sans-serif;
   text-align: center;
   overflow: auto;
 }
+/* "PIT STOP" sits on a slanted purple-to-pink board with a hard teal shadow */
 #rr-pit .rr-pit-title {
   all: initial;
   display: block;
-  color: #FF2E88;
-  font: bold 64px Impact, "Arial Narrow", sans-serif;
+  padding: 6px 40px;
+  background: linear-gradient(100deg, #9B5CFF, #FF2E88 70%);
+  color: #FFFFFF;
+  font: italic 64px Impact, "Arial Narrow", sans-serif;
   letter-spacing: 4px;
-  text-shadow: 0 0 18px #FF2E88;
+  text-shadow: 4px 4px 0 #0D0A1F;
+  transform: skewX(-10deg);
+  box-shadow: 8px 8px 0 #00E5D4;
 }
+/* Big slanted numbers with pink and purple "motion" copies trailing behind, like the popup countdown */
 #rr-pit .rr-countdown {
   all: initial;
   display: block;
-  margin: 8px 0 20px;
-  color: #00E5D4;
-  font: bold 48px Impact, "Arial Narrow", sans-serif;
-  text-shadow: 0 0 12px #00E5D4;
+  margin: 24px 0 18px;
+  color: #FFFFFF;
+  font: italic 96px/1 Impact, "Arial Narrow", sans-serif;
+  text-shadow: -6px 5px 0 #FF2E88, -12px 10px 0 #9B5CFF;
+  font-variant-numeric: tabular-nums;
 }
 #rr-pit .rr-recap {
   all: initial;
   display: block;
-  color: #FFFFFF;
-  font: bold 18px "Segoe UI", system-ui, Arial, sans-serif;
+  color: #00E5D4;
+  font: italic 22px Impact, "Arial Narrow", sans-serif;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
 }
 #rr-pit .rr-list {
   all: initial;
   display: block;
-  margin: 12px 0 24px;
-  padding: 0;
+  box-sizing: border-box;
+  width: 100%;
   max-width: 600px;
+  margin: 14px 0 24px;
+  padding: 0;
   list-style: none;
 }
+/* Each parked article: a dark row with a slanted pink stripe on the left, like the popup's tickets */
 #rr-pit .rr-item {
   all: initial;
+  position: relative;
   display: block;
   margin: 6px 0;
-  padding: 6px 12px;
-  border-left: 3px solid #9B5CFF;
+  padding: 10px 14px 10px 24px;
+  background: rgba(255, 255, 255, 0.06);
   color: #FFFFFF;
-  font: 14px "Segoe UI", system-ui, Arial, sans-serif;
+  font: 600 14px system-ui, "Segoe UI", Arial, sans-serif;
   text-align: left;
+}
+#rr-pit .rr-item::before {
+  all: initial;
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 6px;
+  width: 5px;
+  background: #FF2E88;
+  transform: skewX(-10deg);
 }
 #rr-pit .rr-sure {
   all: initial;
   display: block;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
   color: #FFFFFF;
-  font: 14px "Segoe UI", system-ui, Arial, sans-serif;
+  font: italic 18px Impact, "Arial Narrow", sans-serif;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
 }
+/* Slanted outline button, like the popup's small buttons */
 #rr-pit .rr-end {
   all: initial;
   display: inline-block;
-  padding: 8px 18px;
-  border: 1px solid #FF2E88;
-  border-radius: 6px;
-  color: #FF2E88;
-  font: bold 14px "Segoe UI", system-ui, Arial, sans-serif;
+  padding: 8px 22px;
+  border: 2px solid #FFFFFF;
+  color: #FFFFFF;
+  font: italic 17px Impact, "Arial Narrow", sans-serif;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  transform: skewX(-10deg);
   cursor: pointer;
 }
 #rr-pit .rr-end:hover {
-  background: #FF2E88;
+  background: #FFFFFF;
   color: #0D0A1F;
+}
+
+/* ---------- Mini-game: Dodge the cones ---------- */
+/* Teal version of the outline button, for "Play a mini-game" and "Play again" */
+#rr-pit .rr-play {
+  margin-bottom: 20px;
+  border-color: #00E5D4;
+  color: #00E5D4;
+}
+#rr-pit .rr-play:hover {
+  background: #00E5D4;
+  color: #0D0A1F;
+}
+#rr-pit .rr-game {
+  all: initial;
+  display: block;
+  margin-bottom: 20px;
+}
+#rr-pit .rr-score {
+  all: initial;
+  display: block;
+  margin-bottom: 8px;
+  color: #00E5D4;
+  font: italic 20px Impact, "Arial Narrow", sans-serif;
+  letter-spacing: 1.5px;
+  white-space: pre;
+}
+#rr-pit .rr-canvas {
+  all: initial;
+  display: block;
+  margin: 0 auto;
+  border: 2px solid #9B5CFF;
+  box-shadow: 6px 6px 0 #FF2E88;
+}
+#rr-pit .rr-help {
+  all: initial;
+  display: block;
+  margin: 10px 0;
+  color: #FFFFFF;
+  font: 14px system-ui, "Segoe UI", Arial, sans-serif;
 }
