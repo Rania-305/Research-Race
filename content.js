@@ -1,12 +1,14 @@
 // content.js: runs on the research sites. Adds the Park button and shows the car and the pit stop.
 
-let pitShowing = false; // true while the car or the pit stop screen is on this page
-let breakTimer = null;  // the 1-second countdown on the pit stop screen
-let gameFrame = null;   // the mini-game's next animation frame, so it can be stopped
-let gameKeys = null;    // the mini-game's arrow-key listener, so it can be removed
+// These use var, not let/const: after an extension reload this file is injected again into the same
+// tab, and let/const can't be declared twice ("Identifier has already been declared").
+var pitShowing = false; // true while the car or the pit stop screen is on this page
+var breakTimer = null;  // the 1-second countdown on the pit stop screen
+var gameFrame = null;   // the mini-game's next animation frame, so it can be stopped
+var gameKeys = null;    // the mini-game's arrow-key listener, so it can be removed
 
 // Our own hand-drawn race car, seen from the side and facing right. It's fixed markup we wrote, never text from the page.
-const CAR_SVG = `
+var CAR_SVG = `
 <svg viewBox="0 0 240 100" xmlns="http://www.w3.org/2000/svg">
   <rect x="19" y="36" width="5" height="16" fill="#FFFFFF"/>
   <rect x="4" y="30" width="34" height="7" rx="2" fill="#FF2E88" stroke="#FFFFFF" stroke-width="1.5"/>

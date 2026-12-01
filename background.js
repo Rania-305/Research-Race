@@ -8,9 +8,32 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
 });
 
 // When saved data changes (lap started, break over), refresh the badge.
-chrome.storage.onChanged.addListener(() => {
+// If a break just ended and the race has another lap, start that lap.
+chrome.storage.onChanged.addListener(async (changes) => {
   updateBadge();
+  const pit = changes.pitStop;
+  if (pit && pit.oldValue && pit.oldValue.nextLap && !pit.newValue) {
+    const { currentLap } = await chrome.storage.local.get('currentLap');
+    if (!currentLap) await startNextLap(pit.oldValue.nextLap); // skip if she already started a lap by hand
+  }
 });
+
+// Starts the next lap of a race: saves its end time and sets the alarms that end it.
+async function startNextLap(next) {
+  const now = Date.now();
+  const currentLap = {
+    id: 'lap-' + now,
+    carPark: next.carPark,
+    minutes: next.minutes,
+    startedAt: now,
+    endsAt: now + next.minutes * 60000,
+    lapOfRace: next.lapOfRace,
+    raceLaps: next.raceLaps
+  };
+  await chrome.storage.local.set({ currentLap });
+  await chrome.alarms.create('rr-lap-end', { when: currentLap.endsAt });
+  await chrome.alarms.create('rr-tick', { when: now + 60000, periodInMinutes: 1 });
+}
 
 // When the extension is installed, reloaded or updated, the research tabs that are already open lose
 // their content script (Chrome cuts it off). Put a fresh one in each, so the car still drives there.
@@ -62,8 +85,15 @@ async function endLap() {
     endedAt: Date.now()
   });
   await chrome.alarms.clear('rr-tick');
+
+  // If the race has laps left, the pit stop remembers the next one so it can start when the break ends.
+  const lapOfRace = currentLap.lapOfRace || 1;
+  const raceLaps = currentLap.raceLaps || 1;
+  const nextLap = lapOfRace < raceLaps
+    ? { carPark: currentLap.carPark, minutes: currentLap.minutes, lapOfRace: lapOfRace + 1, raceLaps }
+    : null;
   // Every research tab is listening for pitStop to change, and shows the car and the pit stop.
-  await chrome.storage.local.set({ laps, currentLap: null, pitStop: { lapId: currentLap.id, breakEndsAt: null } });
+  await chrome.storage.local.set({ laps, currentLap: null, pitStop: { lapId: currentLap.id, breakEndsAt: null, nextLap } });
 
   // Ask the tab she's looking at if our content script is there. If nobody answers, it's not a research site.
   const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });

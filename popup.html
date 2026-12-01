@@ -70,6 +70,17 @@
       </div>
       <p id="break-error" class="error"></p>
 
+      <div class="setting">
+        <label class="setting-label" for="lap-count">Number of laps</label>
+        <div class="picker">
+          <button id="count-down" class="arrow" aria-label="1 lap less">&lsaquo;</button>
+          <input id="lap-count" type="number" min="1" max="10">
+          <span class="unit">LAPS</span>
+          <button id="count-up" class="arrow" aria-label="1 lap more">&rsaquo;</button>
+        </div>
+      </div>
+      <p id="count-error" class="error"></p>
+
       <button id="start" class="start-btn">START YOUR ENGINE</button>
       <p id="start-error" class="error"></p>
     </div>

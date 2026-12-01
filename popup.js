@@ -25,7 +25,8 @@ async function loadState() {
     pitStop: null,
     lastCarPark: '',
     lastMinutes: 30,
-    lastBreakMinutes: 5
+    lastBreakMinutes: 5,
+    lastLapCount: 1
   });
 }
 
@@ -72,7 +73,9 @@ function renderTimer() {
   clearInterval(countdownId);
   if (lap) {
     const paused = lap.pausedLeft !== undefined;
-    $('lap-label').textContent = 'Lap for ' + lap.carPark + (paused ? ' (paused)' : '');
+    const raceLaps = lap.raceLaps || 1; // laps started before this feature have no raceLaps
+    const which = raceLaps > 1 ? `Lap ${lap.lapOfRace} of ${raceLaps}` : 'Lap';
+    $('lap-label').textContent = which + ' for ' + lap.carPark + (paused ? ' (paused)' : '');
     $('pause').textContent = paused ? 'Resume' : 'Pause';
     tick();
     countdownId = setInterval(tick, 1000);
@@ -118,6 +121,14 @@ function stepBreak(direction) {
   showError(box, 'break-error', '');
 }
 
+// Moves the number of laps one down (-1) or up (+1), kept between 1 and 10.
+function stepLapCount(direction) {
+  const box = $('lap-count');
+  const now = Number(box.value) || 1;
+  box.value = Math.min(10, Math.max(1, Math.round(now) + direction));
+  showError(box, 'count-error', '');
+}
+
 // Adds a new car park after checking the name isn't blank or already used.
 async function addCarPark() {
   const input = $('new-carpark');
@@ -145,7 +156,10 @@ async function startLap() {
   const breakMinutes = Number($('break-minutes').value);
   const breakOk = Number.isInteger(breakMinutes) && breakMinutes >= 1 && breakMinutes <= 30;
   showError($('break-minutes'), 'break-error', breakOk ? '' : 'Pick 1–30 minutes.');
-  if (!carPark || !minutesOk || !breakOk) return;
+  const lapCount = Number($('lap-count').value);
+  const countOk = Number.isInteger(lapCount) && lapCount >= 1 && lapCount <= 10;
+  showError($('lap-count'), 'count-error', countOk ? '' : 'Pick 1–10 laps.');
+  if (!carPark || !minutesOk || !breakOk || !countOk) return;
 
   const now = Date.now();
   const currentLap = {
@@ -153,9 +167,11 @@ async function startLap() {
     carPark,
     minutes,
     startedAt: now,
-    endsAt: now + minutes * 60000
+    endsAt: now + minutes * 60000,
+    lapOfRace: 1,      // which lap of the race this is
+    raceLaps: lapCount // how many laps the whole race has
   };
-  await chrome.storage.local.set({ currentLap, pitStop: null, lastCarPark: carPark, lastMinutes: minutes, lastBreakMinutes: breakMinutes });
+  await chrome.storage.local.set({ currentLap, pitStop: null, lastCarPark: carPark, lastMinutes: minutes, lastBreakMinutes: breakMinutes, lastLapCount: lapCount });
   await chrome.alarms.create('rr-lap-end', { when: currentLap.endsAt });
   await chrome.alarms.create('rr-tick', { when: now + 60000, periodInMinutes: 1 });
 }
@@ -395,6 +411,8 @@ async function init() {
   $('min-up').addEventListener('click', () => stepMinutes(1));
   $('break-down').addEventListener('click', () => stepBreak(-1));
   $('break-up').addEventListener('click', () => stepBreak(1));
+  $('count-down').addEventListener('click', () => stepLapCount(-1));
+  $('count-up').addEventListener('click', () => stepLapCount(1));
   $('add-carpark').addEventListener('click', addCarPark);
   $('start').addEventListener('click', startLap);
   $('pause').addEventListener('click', togglePause);
@@ -406,6 +424,7 @@ async function init() {
   await render();
   $('minutes').value = state.lastMinutes;
   $('break-minutes').value = state.lastBreakMinutes;
+  $('lap-count').value = state.lastLapCount;
   checkActiveTab();
 }
 

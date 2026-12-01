@@ -278,3 +278,29 @@ It keeps the code simple: each frame moves every cone `speed` pixels. On a 120 H
 
 **Professor might ask:** *Why is the extension allowed to put scripts into those tabs without her clicking the icon?*
 Sites listed in `content_scripts.matches` already give the extension access to those pages. `activeTab` is only needed for sites that *aren't* in the list, which is why those still need her to click the icon.
+
+---
+
+## 19. Number of laps, like a pomodoro (`popup.html` → `#lap-count`, `popup.js` → `stepLapCount`, `startLap`, `renderTimer`; `background.js` → `endLap`, `onChanged`, `startNextLap`)
+
+**What it does:** Under "Pit stop length" there's a "Number of laps" picker (1–10, starts at 1). If she picks 4, she gets lap → pit stop → lap → pit stop and so on, 4 laps in total. Each new lap starts on its own when the break before it ends, whether the countdown finishes or she skips with "Yes, skip". The popup shows "Lap 2 of 4 for STR". "Stop lap" ends the whole race.
+
+**Key lines:**
+- `const nextLap = lapOfRace < raceLaps ? { ... lapOfRace: lapOfRace + 1, raceLaps } : null;` in `endLap`: when a lap ends, the pit stop saves the next lap if the race isn't over. Change `<` to `<=` and she'd always get one extra lap. On the last lap `nextLap` is `null`, so nothing starts after the final break.
+- `if (pit && pit.oldValue && pit.oldValue.nextLap && !pit.newValue)` in the background's `onChanged`: this means "the pit stop just went away, and it had a next lap waiting". Every way of ending a break sets `pitStop` to `null`, so this one check catches all of them. Drop `!pit.newValue` and the next lap would start the moment the pit stop *began*, so she'd never get a break.
+- `if (!currentLap) await startNextLap(...)`: if she started a new lap by hand during the break, the popup already saved a `currentLap`, so the race's next lap is skipped and doesn't overwrite hers.
+
+**Professor might ask:** *Why does the background script start the next lap, not the pit stop screen on the page?*
+The break can end in several tabs at the same time, or the page might be closed. The background script hears every storage change once, and it's the only place that's allowed to own the lap alarms, so the next lap starts exactly once.
+
+---
+
+## 20. Fix: "Identifier 'pitShowing' has already been declared" (`content.js` → top of the file)
+
+**What it does:** After a reload, the background script puts `content.js` into tabs that still have the old copy in them. Both copies run in the same place, so the second copy's `let pitShowing` clashed with the first one's and the new script crashed before it did anything. The top-level variables are now `var`, which can be declared again without an error.
+
+**Key lines:**
+- `var pitShowing = false;` (and `breakTimer`, `gameFrame`, `gameKeys`, `CAR_SVG`): change any of these back to `let` or `const` and the error comes back after every extension reload, so the car stops driving on its own in tabs that were already open.
+
+**Professor might ask:** *Why didn't the functions cause the same error?*
+`function` declarations, like `var`, are allowed to be declared again. Only `let`, `const` and `class` refuse to be declared twice in the same scope.
